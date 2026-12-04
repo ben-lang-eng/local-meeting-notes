@@ -7,8 +7,9 @@ AI assistant.
 
 All Python code follows PEP 8 (https://peps.python.org/pep-0008/) and all
 docstrings follow PEP 257 (https://peps.python.org/pep-0257/). The full text
-of both is saved in the repository as `pep8_guide` and `pep257_docstrings`.
-Look rules up there, and do not rely on memory.
+of both is saved in the repository as `docs/references/pep-8.txt` and
+`docs/references/pep-257.txt`. Look rules up there, and do not rely on
+memory.
 
 Points from the two PEPs that are easiest to get wrong:
 
@@ -86,8 +87,8 @@ at level AA (https://www.w3.org/TR/WCAG22/). Its four principles are that
 content is perceivable, operable, understandable and robust.
 
 The full text of the specification is saved in the repository as
-`wcag_2point2`. Look criteria up there by number or name during UI work, and
-do not rely on memory.
+`docs/references/wcag-2.2.txt`. Look criteria up there by number or name
+during UI work, and do not rely on memory.
 
 Criteria that matter most for this application:
 

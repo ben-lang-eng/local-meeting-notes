@@ -22,6 +22,8 @@ there is no working application yet.
   proposed.
 - [docs/development-environment.md](docs/development-environment.md): why
   development happens in a Linux virtual machine.
+- `docs/references/`: saved text of the standards the project follows
+  (WCAG 2.2, PEP 8, PEP 257).
 - `prototype/`: Python prototype of the core flow (import, summarise, chat).
 - `data/samples/`: synthetic sample transcripts and test questions. Real
   meeting content is never committed.
