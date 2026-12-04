@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local data: recordings, transcripts, databases and models never go into git
+data/
+models/
+*.sqlite
+*.sqlite3
+*.db
+*.wav
+*.mp3
+*.m4a
+*.opus
+*.gguf
+
+# Secrets and editor files
+.env
+.vscode/
+.idea/
