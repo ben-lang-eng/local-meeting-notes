@@ -57,6 +57,10 @@ The interface conforms to the Web Content Accessibility Guidelines (WCAG) 2.2
 at level AA (https://www.w3.org/TR/WCAG22/). Its four principles are that
 content is perceivable, operable, understandable and robust.
 
+The full text of the specification is saved in the repository as
+`wcag_2point2`. Look criteria up there by number or name during UI work, and
+do not rely on memory.
+
 Criteria that matter most for this application:
 
 - **Keyboard (2.1.1) and visible focus (2.4.7, 2.4.11):** recording, import,
