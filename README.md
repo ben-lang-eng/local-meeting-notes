@@ -20,6 +20,8 @@ there is no working application yet.
 - [docs/architecture.md](docs/architecture.md): component diagram.
 - [docs/tech-stack.md](docs/tech-stack.md): technology choices, decided and
   proposed.
+- [docs/implementation-plan.md](docs/implementation-plan.md): stages, effort
+  estimates and risks.
 - [docs/measurements.md](docs/measurements.md): what has been measured, on
   which machine and how.
 - [docs/development-environment.md](docs/development-environment.md): why
