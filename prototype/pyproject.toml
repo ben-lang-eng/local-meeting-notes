@@ -1,0 +1,6 @@
+[project]
+name = "local-meeting-notes-prototype"
+version = "0.1.0"
+description = "Python prototype: import a transcript, summarise it and chat with it, all locally"
+requires-python = ">=3.12"
+dependencies = []

@@ -11,17 +11,21 @@ there is no working application yet.
 ## Scope
 
 - Target: Windows office laptop, 16 GB RAM, no dedicated GPU.
-- Stack: local Python backend with a web UI in the browser, Ollama for the
-  language and embedding models.
+- Stack: local Python backend (FastAPI) with a web UI in the browser, Ollama
+  for the language and embedding models.
 - Other platforms are treated as later expansion.
 
 ## Contents
 
 - [docs/architecture.md](docs/architecture.md): component diagram.
+- `prototype/`: Python prototype of the core flow (import, summarise, chat).
+- `data/samples/`: synthetic sample transcripts and test questions. Real
+  meeting content is never committed.
 
 ## Development setup
 
 ```bash
+cd prototype
 uv venv .venv
 source .venv/bin/activate
 ```
