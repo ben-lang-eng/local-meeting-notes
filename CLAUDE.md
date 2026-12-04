@@ -5,16 +5,44 @@ AI assistant.
 
 ## Python
 
-The test for all of these is whether the code is easy to understand.
+All Python code follows PEP 8 (https://peps.python.org/pep-0008/) and all
+docstrings follow PEP 257 (https://peps.python.org/pep-0257/). The full text
+of both is saved in the repository as `pep8_guide` and `pep257_docstrings`.
+Look rules up there, and do not rely on memory.
+
+Points from the two PEPs that are easiest to get wrong:
+
+- **Line length:** code lines are at most 79 characters; comments and
+  docstrings at most 72.
+- **Naming:** `lower_case_with_underscores` for functions, methods and
+  variables, `CapWords` for classes, `UPPER_CASE` for constants.
+- **Imports:** at the top of the file, one per line, grouped as standard
+  library, third party, then local, with a blank line between groups.
+- **Docstring summary:** one line, written as a command ("Return the ...",
+  not "Returns the ..."), ending in a full stop.
+- **Multi-line docstrings:** summary line, blank line, then details, with the
+  closing quotes on a line of their own. Arguments are listed one per line.
+- **Comparisons:** `is` and `is not` for `None`; no `== True`.
+- **Exceptions:** catch specific exceptions, never a bare `except:`.
+
+The rules below come on top of the PEPs. Where they are stricter, they take
+precedence, as PEP 8 allows for project-specific guides. The test for all of
+them is whether the code is easy to understand.
 
 - **Layout:** use whitespace to separate logical blocks.
 - **Names:** variables, constants, functions, classes and methods describe what
   they represent. No Hungarian notation.
-- **Docstrings:** every class, method and function has one. It summarises the
-  purpose and describes parameters and return values.
-- **Inline comments:** each significant block in a long or complex function
-  gets a comment explaining its logic. Short functions should be clear from
-  the code and docstring alone.
+- **Docstrings:** every class, method and function has one, including
+  non-public ones, which is stricter than PEP 8. It summarises the purpose
+  and describes parameters and return values.
+- **Type hints:** every function and method has type hints on all
+  parameters and on the return value, including `-> None`. Formatting
+  follows PEP 8: `name: str = "default"` and spaces around `->`.
+- **Comments inside functions:** each significant block in a long or complex
+  function gets a comment on its own line above the block, explaining its
+  logic. Short functions should be clear from the code and docstring alone.
+  Comments on the same line as a statement are used sparingly, as PEP 8
+  asks.
 - **No duplicated logic:** code used more than once becomes a function or
   method.
 - **Control structures:** keep loops and conditionals simple and clear.
