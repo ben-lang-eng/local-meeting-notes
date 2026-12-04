@@ -55,6 +55,80 @@ them is whether the code is easy to understand.
 - **Inheritance:** subclasses extend their superclass without re-implementing
   or breaking its behaviour. Abstract classes group shared behaviour.
 
+## Testing
+
+Tests are written with pytest and live in a `tests/` folder next to the code
+they test, in files named `test_*.py`. All tests pass before a commit.
+
+### Choosing test cases
+
+For every function, go through the ZOMBIES list and write a test for each
+item that applies:
+
+- **Zero:** empty input, such as an empty string, list or file, and `None`
+  where it is allowed.
+- **One:** exactly one item.
+- **Many:** several items, including duplicates.
+- **Boundaries:** the smallest and largest valid values, and the values just
+  outside them. For numbers this includes zero and negative numbers.
+- **Interfaces:** the function is called the way real callers will call it,
+  including optional arguments left out.
+- **Exceptions:** invalid input raises the documented exception with a clear
+  message.
+- **Simple:** start with the simplest case and add one behaviour at a time.
+
+Edge cases specific to this application:
+
+- An empty transcript, and a transcript with a single segment.
+- A segment with no speaker name or no text.
+- Timestamps that are out of order, overlapping, negative or missing.
+- Text with umlauts and other non-ASCII characters.
+- A file in an unexpected encoding or an unsupported format.
+- A question that has no relevant passage in the meeting.
+
+### Writing tests
+
+- **Test behaviour, not implementation.** Call the public interface and check
+  the result. A test should not need to change when the code is refactored
+  without changing what it does.
+- **One behaviour per test.** The test name says what is being tested and
+  what should happen, for example
+  `test_import_empty_file_returns_no_segments`.
+- **Arrange, act, assert.** Set up the input, make one call, check the
+  outcome, in that order and visibly separated.
+- **No logic in tests.** No loops or conditionals. Use
+  `pytest.mark.parametrize` to run one test over a list of cases.
+- **Deterministic.** No network access, no real language model, no
+  dependence on the current time or on random values. Use small fakes for
+  these.
+- **Clear failures.** When a test fails, the message shows what was expected
+  and what was returned.
+- **A bug gets a test first.** Reproduce a bug with a failing test before
+  fixing it.
+
+Test functions follow the same style rules as other code, including a
+docstring and type hints.
+
+### What unit tests do not cover
+
+Output from the language model varies, so it is never checked by exact text
+in a unit test. Unit tests cover the deterministic parts (import, chunking,
+retrieval ranking) with a fake model. The quality of summaries and answers
+is measured separately with the evaluation question set.
+
+### Sources
+
+These rules are a paraphrase. The sources are linked and not copied into the
+repository, because their licences do not allow it or the content changes
+with each release.
+
+- James Grenning, "TDD Guided by ZOMBIES":
+  https://blog.wingman-sw.com/tdd-guided-by-zombies
+- Software Engineering at Google, chapter 12 "Unit Testing":
+  https://abseil.io/resources/swe-book/html/ch12.html
+- pytest documentation, parametrised tests:
+  https://docs.pytest.org/en/stable/how-to/parametrize.html
+
 ## User interface
 
 Every screen and interaction follows two sets of principles.
