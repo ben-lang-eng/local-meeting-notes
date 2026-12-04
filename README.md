@@ -20,6 +20,8 @@ there is no working application yet.
 - [docs/architecture.md](docs/architecture.md): component diagram.
 - [docs/tech-stack.md](docs/tech-stack.md): technology choices, decided and
   proposed.
+- [docs/development-environment.md](docs/development-environment.md): why
+  development happens in a Linux virtual machine.
 - `prototype/`: Python prototype of the core flow (import, summarise, chat).
 - `data/samples/`: synthetic sample transcripts and test questions. Real
   meeting content is never committed.
