@@ -20,6 +20,8 @@ there is no working application yet.
 - [docs/architecture.md](docs/architecture.md): component diagram.
 - [docs/tech-stack.md](docs/tech-stack.md): technology choices, decided and
   proposed.
+- [docs/measurements.md](docs/measurements.md): what has been measured, on
+  which machine and how.
 - [docs/development-environment.md](docs/development-environment.md): why
   development happens in a Linux virtual machine.
 - `docs/references/`: saved text of the standards the project follows
