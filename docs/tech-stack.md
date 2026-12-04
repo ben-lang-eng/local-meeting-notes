@@ -1,9 +1,13 @@
 # Tech stack
 
-Current state of the technology choices, by layer. Boxes with a solid border
-are decided. Boxes with a dashed border are proposals that still need to be
-confirmed by measurement on CPU-only hardware. The bottom group is the product
-route and is not part of the prototype.
+The technology choices are shown in two diagrams: the prototype that is being
+built now, and the development stage that would follow if the concept becomes
+a product.
+
+## Prototype
+
+Boxes with a solid border are decided. Boxes with a dashed border are
+proposals that still need to be confirmed by measurement on CPU-only hardware.
 
 ```mermaid
 flowchart TB
@@ -46,32 +50,21 @@ flowchart TB
         golden["Question set with expected excerpts<br/>to measure retrieval"]
     end
 
-    subgraph tooling["Development"]
-        dev["Git + GitHub, uv, Mermaid"]
-    end
-
-    subgraph later["Later: product route, not in the prototype"]
-        tauri["Tauri desktop shell in Rust<br/>replaces the browser tab"]
-        bundled["Bundled whisper.cpp and llama-server<br/>replace the separate Ollama install"]
-        installer["Single signed Windows installer"]
-        otheros["macOS and Linux audio capture"]
-        phone["Phone viewer served from the laptop"]
-        export["Jira and Confluence export<br/>with user confirmation"]
-    end
-
     platform --> ui
     ui --> backend
     backend --> audio
     backend --> ai
     backend --> data
     quality -.-> backend
-    backend -.-> later
 
     classDef proposed stroke-dasharray: 5 5
     class frontend,uvicorn,jobs,capture,whisper,llm,embed,fts,vectors,files,pytest,golden proposed
 ```
 
-## Decided
+Development tooling is not shown in the diagram: Git and GitHub for version
+control, uv for the Python environment and Mermaid for diagrams.
+
+### Decided
 
 | Layer | Choice | Reason |
 |---|---|---|
@@ -86,7 +79,7 @@ The user interface follows Nielsen's ten usability heuristics and Don Norman's
 six design principles, and conforms to WCAG 2.2 at level AA. See the
 conventions in [CLAUDE.md](../CLAUDE.md).
 
-## Proposed
+### Proposed
 
 | Layer | Proposal | Open question |
 |---|---|---|
@@ -101,13 +94,78 @@ conventions in [CLAUDE.md](../CLAUDE.md).
 | Vector search | Compare the question against all stored vectors | Fast enough at this size; a vector extension is the alternative |
 | Testing | pytest and a small question set | Size and content of the question set |
 
-## Later
+## Development stage
 
-These belong to a product version and are listed to show where the design can
-grow. None of them is built or planned for the prototype.
+This is the target if the concept becomes a product. None of it is built or
+planned for the prototype. Boxes with a thick border are built new at this
+stage; the others carry over from the prototype.
 
-- Tauri desktop shell in Rust, with tray icon, hotkey and auto-update.
-- whisper.cpp and llama-server bundled with the app, so one installer is enough.
+```mermaid
+flowchart TB
+    subgraph shell["Desktop application"]
+        tauri["Tauri<br/>window, tray icon, hotkey, auto-update"]
+        lockdown["Network access denied<br/>in the app configuration"]
+    end
+
+    subgraph ui["User interface"]
+        webui["Web UI from the prototype<br/>HTML + JavaScript"]
+    end
+
+    subgraph core["Application core in Rust"]
+        pipeline["Pipeline and job queue<br/>import, chunking, retrieval, summary"]
+        capture["Audio capture<br/>microphone + WASAPI loopback"]
+    end
+
+    subgraph ai["Local AI, bundled as sidecar processes"]
+        whisper["whisper.cpp<br/>transcription"]
+        llama["llama-server<br/>LLM and embeddings"]
+    end
+
+    subgraph data["Storage and retrieval"]
+        sqlite["SQLite schema from the prototype"]
+        search["Keyword and vector search"]
+        files["Audio files on disk"]
+    end
+
+    subgraph knowledge["Carried over as knowledge, not code"]
+        settings["Model choice, prompts,<br/>chunk and retrieval settings"]
+        evals["Evaluation question set<br/>and measured timings"]
+    end
+
+    subgraph delivery["Delivery"]
+        installer["Single signed Windows installer"]
+    end
+
+    shell --> ui
+    ui --> core
+    core --> ai
+    core --> data
+    knowledge -.-> core
+    shell --> delivery
+
+    classDef added stroke-width: 3px
+    class tauri,lockdown,pipeline,capture,whisper,llama,installer added
+```
+
+| Prototype | Development stage | Why |
+|---|---|---|
+| Browser tab | Tauri desktop window | A real desktop app with tray icon, hotkey and auto-update |
+| FastAPI, Uvicorn and Python worker | Rust core with a job queue | One compiled program, no bundled Python runtime, less memory beside the models |
+| Python audio libraries | Audio capture in Rust | Direct access to the Windows audio interface |
+| Ollama, installed separately | whisper.cpp and llama-server, bundled | One installer with nothing else to set up |
+| faster-whisper | whisper.cpp | Fits the bundled approach; no Python needed |
+| Manual setup | Single signed installer | Needed for non-technical office users |
+| Local server open on a port | Network access denied by configuration | The local-only promise is enforced, not just intended |
+
+The backend is rewritten, not wrapped. What carries over from the prototype is
+the web UI, the database schema, the model and retrieval settings, and the
+evaluation set. A possible migration path is to wrap the Python backend in
+Tauri first and move it to Rust one module at a time.
+
+### Expansion beyond the Windows laptop
+
+These are later features, not part of either stack:
+
 - Audio capture for macOS and Linux.
 - A phone viewer served from the laptop over the local network.
 - Export of action items to Jira and Confluence, each confirmed by the user.
