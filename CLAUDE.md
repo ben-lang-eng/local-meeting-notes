@@ -26,6 +26,31 @@ The test for all of these is whether the code is easy to understand.
 - **Inheritance:** subclasses extend their superclass without re-implementing
   or breaking its behaviour. Abstract classes group shared behaviour.
 
+## User interface
+
+Every screen and interaction follows two sets of principles.
+
+Nielsen's ten usability heuristics
+(https://www.nngroup.com/articles/ten-usability-heuristics/):
+
+1. Visibility of system status
+2. Match between the system and the real world
+3. User control and freedom
+4. Consistency and standards
+5. Error prevention
+6. Recognition rather than recall
+7. Flexibility and efficiency of use
+8. Aesthetic and minimalist design
+9. Help users recognise, diagnose and recover from errors
+10. Help and documentation
+
+Don Norman's six design principles
+(https://www.heurio.co/don-norman-principles-of-design): visibility,
+feedback, affordance, mapping, constraints and consistency.
+
+When proposing or reviewing UI work, name the principles a design decision
+serves or breaks.
+
 ## C++ and Rust
 
 - C++ follows the Google C++ Style Guide:
