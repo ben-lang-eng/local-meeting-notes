@@ -51,6 +51,30 @@ feedback, affordance, mapping, constraints and consistency.
 When proposing or reviewing UI work, name the principles a design decision
 serves or breaks.
 
+### Accessibility
+
+The interface conforms to the Web Content Accessibility Guidelines (WCAG) 2.2
+at level AA (https://www.w3.org/TR/WCAG22/). Its four principles are that
+content is perceivable, operable, understandable and robust.
+
+Criteria that matter most for this application:
+
+- **Keyboard (2.1.1) and visible focus (2.4.7, 2.4.11):** recording, import,
+  playback and chat all work without a mouse, and the focused control is
+  always visible.
+- **Contrast (1.4.3) and use of colour (1.4.1):** text has a contrast ratio of
+  at least 4.5:1, and state such as "recording" is never shown by colour
+  alone.
+- **Status messages (4.1.3):** progress of transcription and summarising, and
+  new chat answers, are announced to screen readers.
+- **Target size (2.5.8):** controls are at least 24 by 24 CSS pixels.
+- **Labels and errors (3.3.1, 3.3.2):** every input has a label, and errors
+  say what went wrong and how to fix it.
+- **Resize and reflow (1.4.4, 1.4.10):** the layout works at 200% text size
+  and in a narrow window.
+- **Text alternatives (1.1.1):** icons and buttons without text have an
+  accessible name.
+
 ## C++ and Rust
 
 - C++ follows the Google C++ Style Guide:

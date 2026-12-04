@@ -83,7 +83,8 @@ flowchart TB
 | Database | SQLite | One local file with no server, and the author has used it before |
 
 The user interface follows Nielsen's ten usability heuristics and Don Norman's
-six design principles. See the conventions in [CLAUDE.md](../CLAUDE.md).
+six design principles, and conforms to WCAG 2.2 at level AA. See the
+conventions in [CLAUDE.md](../CLAUDE.md).
 
 ## Proposed
 
