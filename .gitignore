@@ -7,7 +7,8 @@ __pycache__/
 .ruff_cache/
 
 # Local data: recordings, transcripts, databases and models never go into git
-data/
+data/*
+!data/samples/
 models/
 *.sqlite
 *.sqlite3
