@@ -28,7 +28,7 @@ credit for the guidance goes to her.
 |---|---|
 | Develop inside a VM | Done. All installs and code execution so far happen in the VM. |
 | Pin exact dependency versions | Planned. No dependencies are installed yet; a lockfile will be committed with the first one. |
-| Wait before using newly published releases | Planned. uv can exclude releases newer than a given date; to be set up with the first dependency. |
+| Wait before using newly published releases | Applied to Ollama: a six-day-old release was installed instead of one published the same day. For Python packages, to be set up with the first dependency. |
 | Treat every install as running untrusted code | Adopted as a rule for this project. |
 | Keep credentials out of the VM | Partly. See the limits below. |
 
@@ -80,11 +80,11 @@ small interfaces.
   this repository, and the login for the AI coding assistant. A compromised
   package could reach both. A token restricted to this one repository would
   reduce that risk and has not been set up yet.
-- **The language model in the VM is still open.** The VM has no graphics card
-  and little free memory. Either it gets more memory and runs a small model
-  on the processor, or tests in the VM use prepared model responses. Letting
-  the VM call Ollama on the host was considered and rejected, because it
-  would open a network path between the two.
+- **Models run inside the VM, on the processor.** The VM's memory limit was
+  raised to 10 GB and Ollama is installed in it, so development needs no
+  connection to the host. Letting the VM call Ollama on the host was
+  considered and rejected, because it would open a network path between
+  the two. Speeds measured in the VM are not valid for the target laptop.
 - **A VM is not a guarantee.** It reduces what an attacker can reach; it does
   not replace pinned versions and care about what gets installed.
 
