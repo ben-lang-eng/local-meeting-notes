@@ -18,6 +18,8 @@ there is no working application yet.
 ## Contents
 
 - [docs/architecture.md](docs/architecture.md): component diagram.
+- [docs/tech-stack.md](docs/tech-stack.md): technology choices, decided and
+  proposed.
 - `prototype/`: Python prototype of the core flow (import, summarise, chat).
 - `data/samples/`: synthetic sample transcripts and test questions. Real
   meeting content is never committed.
