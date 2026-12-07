@@ -1,0 +1,350 @@
+{
+  "meeting": {
+    "title": "Projektsitzung Kundenportal",
+    "transcript_file": "kundenportal-meeting.vtt",
+    "language": "de-CH",
+    "synthetic": true
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "type": "fact",
+      "question": "Warum verzögert sich die Migration der Kundendaten?",
+      "answer": "Nordwind hat die Schnittstelle zur Buchhaltungssoftware noch nicht geliefert, weil der zuständige Entwickler drei Wochen krank war.",
+      "passages": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "q02",
+      "type": "number",
+      "question": "Wie gross ist der Verzug bei der Migration?",
+      "answer": "Zwei Wochen.",
+      "passages": [
+        12
+      ]
+    },
+    {
+      "id": "q03",
+      "type": "date",
+      "question": "Wann liefert Nordwind die Schnittstelle?",
+      "answer": "Am 19. Dezember.",
+      "passages": [
+        13,
+        117
+      ]
+    },
+    {
+      "id": "q04",
+      "type": "changed_decision",
+      "question": "Auf welches Datum wurde der Go-live am Ende festgelegt?",
+      "answer": "Auf Montag, 9. Februar.",
+      "passages": [
+        39,
+        40,
+        117
+      ]
+    },
+    {
+      "id": "q05",
+      "type": "superseded",
+      "question": "Welches Datum hat Marco zuerst für den neuen Go-live vorgeschlagen?",
+      "answer": "Den 1. Februar.",
+      "passages": [
+        31
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "number",
+      "question": "Wie hoch ist das bewilligte Projektbudget?",
+      "answer": "48'000 Franken.",
+      "passages": [
+        44
+      ]
+    },
+    {
+      "id": "q07",
+      "type": "two_passages",
+      "question": "Wie viel Mehrkosten macht Nordwind geltend, und wie viel wurde bewilligt?",
+      "answer": "Nordwind rechnet mit 6'500 Franken Mehrkosten; bewilligt wurden maximal 5'000 Franken.",
+      "passages": [
+        45,
+        48
+      ]
+    },
+    {
+      "id": "q08",
+      "type": "person_and_date",
+      "question": "Wer organisiert die Schulungen und wann finden sie statt?",
+      "answer": "Luca Meier organisiert sie; sie finden am 20. und 22. Januar jeweils um 14 Uhr statt.",
+      "passages": [
+        52
+      ]
+    },
+    {
+      "id": "q09",
+      "type": "rare_name",
+      "question": "In welchem Raum finden die Schulungen statt?",
+      "answer": "Im Sitzungszimmer Säntis.",
+      "passages": [
+        53
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "rare_name",
+      "question": "Welche Firma führt den Penetrationstest durch?",
+      "answer": "Die Firma Alpsec.",
+      "passages": [
+        76
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "number",
+      "question": "Was kostet der Penetrationstest?",
+      "answer": "3'200 Franken.",
+      "passages": [
+        78
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "transcription_error",
+      "question": "Ist die Zwei-Faktor-Authentifizierung für Kunden obligatorisch?",
+      "answer": "Ja, sie ist für alle Kunden Pflicht, ohne Ausnahme.",
+      "passages": [
+        72,
+        75
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "number",
+      "question": "Wie viele Kunden werden angeschrieben?",
+      "answer": "340 Kunden.",
+      "passages": [
+        98
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "date",
+      "question": "Bis wann erstellt Luca den Entwurf für den Kundenbrief?",
+      "answer": "Bis am 12. Dezember.",
+      "passages": [
+        99
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "paraphrase",
+      "question": "Wo werden die Daten gespeichert?",
+      "answer": "Im Rechenzentrum in Zürich; die Daten verlassen die Schweiz nicht.",
+      "passages": [
+        89
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "person_and_date",
+      "question": "Welcher Vertrag fehlt noch, und wer kümmert sich darum?",
+      "answer": "Der Auftragsbearbeitungsvertrag; Sandra Keller bringt ihn bis Ende Woche in Ordnung.",
+      "passages": [
+        91
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "paraphrase",
+      "question": "Gibt es eine App fürs Handy?",
+      "answer": "Nicht im ersten Release; die mobile App ist auf Phase zwei im dritten Quartal verschoben. Das Portal funktioniert im Browser auf dem Handy.",
+      "passages": [
+        107,
+        109
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "date",
+      "question": "Wann findet die nächste Sitzung statt?",
+      "answer": "Am 16. Dezember um 10 Uhr, online.",
+      "passages": [
+        116
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "two_passages",
+      "question": "Welche Dateigrösse führte bei den Pilotkunden zu Problemen, und was ist die neue Limite?",
+      "answer": "Dateien über 25 Megabyte brachen ab; die Limite wurde auf 100 Megabyte erhöht.",
+      "passages": [
+        21,
+        22
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "transcription_error",
+      "question": "Wie sind die Öffnungszeiten der Hotline nach dem Go-live?",
+      "answer": "In den ersten zwei Wochen von 7.30 bis 18.30 Uhr.",
+      "passages": [
+        64
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "number",
+      "question": "Was kostet ein zusätzlicher Benutzer?",
+      "answer": "Fünf Franken pro Monat.",
+      "passages": [
+        84
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "cross_language",
+      "question": "When does the customer portal go live?",
+      "answer": "On Monday, 9 February.",
+      "passages": [
+        39,
+        40,
+        117
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "no_answer",
+      "question": "Wer ist für das Marketingbudget verantwortlich?",
+      "answer": null,
+      "passages": []
+    },
+    {
+      "id": "q24",
+      "type": "no_answer",
+      "question": "Wurde entschieden, den Lieferanten zu wechseln?",
+      "answer": null,
+      "passages": []
+    }
+  ],
+  "decisions": [
+    {
+      "text": "Der Go-live wird vom 15. Januar auf Montag, 9. Februar verschoben; der 1. Februar wurde verworfen.",
+      "passages": [
+        39
+      ]
+    },
+    {
+      "text": "Der alte Server läuft bis Ende Februar parallel weiter.",
+      "passages": [
+        41
+      ]
+    },
+    {
+      "text": "Für die Schnittstelle werden maximal 5'000 Franken Mehrkosten bewilligt; der Rest bleibt offen.",
+      "passages": [
+        48
+      ]
+    },
+    {
+      "text": "Die Suche wird nicht vor dem Go-live optimiert; das kommt mit Version 1.1 Ende Februar.",
+      "passages": [
+        25
+      ]
+    },
+    {
+      "text": "Eine befristete Aushilfe für den Support wird über das Personalbudget bewilligt.",
+      "passages": [
+        69
+      ]
+    },
+    {
+      "text": "Die Zwei-Faktor-Authentifizierung bleibt für alle Kunden Pflicht.",
+      "passages": [
+        75
+      ]
+    },
+    {
+      "text": "Die Kosten für zusätzliche Benutzer werden eins zu eins weiterverrechnet.",
+      "passages": [
+        86
+      ]
+    },
+    {
+      "text": "Die mobile App wird auf Phase zwei im dritten Quartal verschoben.",
+      "passages": [
+        107
+      ]
+    }
+  ],
+  "action_items": [
+    {
+      "owner": "Anna Widmer",
+      "task": "Schnittstelle zur Buchhaltungssoftware liefern",
+      "due": "19. Dezember",
+      "passages": [
+        13
+      ]
+    },
+    {
+      "owner": "Anna Widmer",
+      "task": "Mehrkosten mit der Geschäftsleitung von Nordwind klären und Rückmeldung geben",
+      "due": "Freitag",
+      "passages": [
+        49
+      ]
+    },
+    {
+      "owner": "Marco Bianchi",
+      "task": "Erste Tests der Schnittstelle vor Weihnachten, Rest ab 5. Januar",
+      "due": "23. Dezember / ab 5. Januar",
+      "passages": [
+        15
+      ]
+    },
+    {
+      "owner": "Marco Bianchi",
+      "task": "Zwölf Testkonten für die Schulung bereitstellen",
+      "due": "16. Januar",
+      "passages": [
+        57
+      ]
+    },
+    {
+      "owner": "Luca Meier",
+      "task": "Schulungen am 20. und 22. Januar durchführen und die erste aufzeichnen",
+      "due": "20. und 22. Januar",
+      "passages": [
+        52,
+        62
+      ]
+    },
+    {
+      "owner": "Luca Meier",
+      "task": "Entwurf des Kundenbriefs erstellen und Petra Hofstetter zur Durchsicht schicken",
+      "due": "12. Dezember",
+      "passages": [
+        99,
+        100
+      ]
+    },
+    {
+      "owner": "Sandra Keller",
+      "task": "Auftragsbearbeitungsvertrag unterschreiben lassen",
+      "due": "Ende Woche",
+      "passages": [
+        91
+      ]
+    },
+    {
+      "owner": "Anna Widmer",
+      "task": "Notfallnummer für die Festtage schicken",
+      "due": null,
+      "passages": [
+        112
+      ]
+    }
+  ]
+}

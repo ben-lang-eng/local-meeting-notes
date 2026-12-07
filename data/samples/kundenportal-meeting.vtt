@@ -1,0 +1,489 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:08.400
+<v Sandra Keller>Grüezi mitenand, also, ähm, fangen wir an. Hört man mich gut?</v>
+
+2
+00:00:08.800 --> 00:00:10.800
+<v Luca Meier>Ja, tiptop, ich höre dich.</v>
+
+3
+00:00:11.200 --> 00:00:16.000
+<v Petra Hofstetter>Bei mir ist das Bild eingefroren, aber der Ton geht. Macht nur.</v>
+
+4
+00:00:16.400 --> 00:00:25.600
+<v Sandra Keller>Gut. Also heute ist der, ähm, zweite Dezember, Projektsitzung Kundenportal. Traktanden: Stand Migration, Rückmeldungen der Pilotkunden, Go-live-Termin, Budget, Schulung, Sicherheit und die Kundeninformation.</v>
+
+5
+00:00:26.000 --> 00:00:30.400
+<v Sandra Keller>Anna ist von Nordwind Software dabei, merci, dass du Zeit hast.</v>
+
+6
+00:00:30.800 --> 00:00:32.800
+<v Anna Widmer>Gern, danke für die Einladung.</v>
+
+7
+00:00:33.200 --> 00:00:36.000
+<v Sandra Keller>Marco, magst du mit der Migration anfangen?</v>
+
+8
+00:00:36.400 --> 00:00:45.200
+<v Marco Bianchi>Ja, also, die Migration der Kundendaten. Wir haben bis jetzt, ähm, rund 60 Prozent der Mandantendossiers im Testsystem. Das lief eigentlich sauber.</v>
+
+9
+00:00:45.600 --> 00:00:54.800
+<v Marco Bianchi>Das Problem ist die Schnittstelle zur Buchhaltungssoftware. Die hat Nordwind noch nicht geliefert, und ohne die können wir die Belege nicht automatisch übernehmen.</v>
+
+10
+00:00:55.200 --> 00:01:06.000
+<v Anna Widmer>Ja, das ist, ähm, das liegt bei uns, das muss ich so sagen. Unser Entwickler für die Schnittstelle war drei Wochen krank, und wir haben das unterschätzt.</v>
+
+11
+00:01:06.400 --> 00:01:08.800
+<v Petra Hofstetter>Und was heisst das konkret, zeitlich?</v>
+
+12
+00:01:09.200 --> 00:01:14.000
+<v Marco Bianchi>Konkret sind wir bei der Migration zwei Wochen im Verzug. Stand heute.</v>
+
+13
+00:01:14.400 --> 00:01:20.400
+<v Anna Widmer>Wir liefern die Schnittstelle am 19. Dezember. Das ist fix, das habe ich intern abgeklärt.</v>
+
+14
+00:01:20.800 --> 00:01:26.800
+<v Sandra Keller>Am 19., okay. Das ist aber, ähm, kurz vor den Festtagen. Wer testet das dann?</v>
+
+15
+00:01:27.200 --> 00:01:36.000
+<v Marco Bianchi>Ich bin bis am 23. da. Ich würde die ersten Tests noch vor Weihnachten machen, den Rest dann ab dem 5. Januar.</v>
+
+16
+00:01:36.400 --> 00:01:44.000
+<v Luca Meier>Entschuldigung, ganz kurz, betrifft das auch die Lohnausweise? Weil da kommen im Januar die ersten Anfragen von den Kunden.</v>
+
+17
+00:01:44.400 --> 00:01:50.400
+<v Marco Bianchi>Nein, die Lohnausweise laufen separat, die sind schon drin. Es geht nur um die Buchhaltungsbelege.</v>
+
+18
+00:01:50.800 --> 00:01:54.400
+<v Luca Meier>Ah gut, dann ist das für uns weniger schlimm.</v>
+
+19
+00:01:54.800 --> 00:01:59.600
+<v Sandra Keller>Bevor wir zum Termin kommen, kurz die Rückmeldungen von den Pilotkunden. Luca?</v>
+
+20
+00:02:00.000 --> 00:02:06.400
+<v Luca Meier>Ja, wir hatten fünf Pilotkunden im Testsystem, über drei Wochen. Im Grossen und Ganzen, ähm, positiv.</v>
+
+21
+00:02:06.800 --> 00:02:14.800
+<v Luca Meier>Das Hauptproblem war der Upload. Dateien über 25 Megabyte sind einfach abgebrochen, ohne Fehlermeldung. Das hat zwei Kunden ziemlich genervt.</v>
+
+22
+00:02:15.200 --> 00:02:26.000
+<v Anna Widmer>Das haben wir gesehen. Die Limite ist seit letzter Woche auf 100 Megabyte erhöht, und es kommt jetzt eine klare Fehlermeldung, wenn eine Datei zu gross ist.</v>
+
+23
+00:02:26.400 --> 00:02:30.000
+<v Luca Meier>Super. Das zweite war die Suche, die sei langsam.</v>
+
+24
+00:02:30.400 --> 00:02:38.000
+<v Marco Bianchi>Die Suche braucht im Moment etwa vier Sekunden pro Abfrage. Das ist zu lang, das sehe ich auch so.</v>
+
+25
+00:02:38.400 --> 00:02:46.000
+<v Anna Widmer>Das beheben wir nicht mehr vor dem Go-live, ehrlich gesagt. Die Optimierung kommt mit der Version 1.1, Ende Februar.</v>
+
+26
+00:02:46.400 --> 00:02:48.000
+<v Petra Hofstetter>Können wir damit leben?</v>
+
+27
+00:02:48.400 --> 00:02:54.800
+<v Luca Meier>Ich denke schon. Die meisten Kunden laden hoch und schauen ihre Abschlüsse an, gesucht wird wenig.</v>
+
+28
+00:02:55.200 --> 00:02:58.800
+<v Petra Hofstetter>Gut, aber das will ich im März erledigt sehen.</v>
+
+29
+00:02:59.200 --> 00:03:03.600
+<v Sandra Keller>Dann zum Termin. Geplant war ja der 15. Januar als Go-live.</v>
+
+30
+00:03:04.000 --> 00:03:07.200
+<v Petra Hofstetter>Der ist ja wohl nicht mehr realistisch, gäll.</v>
+
+31
+00:03:07.600 --> 00:03:16.400
+<v Marco Bianchi>Nein. Ich schlage vor, wir verschieben den Go-live vom 15. Januar auf den 1. Februar. Das gibt uns die zwei Wochen zurück.</v>
+
+32
+00:03:16.800 --> 00:03:26.400
+<v Luca Meier>Hmm, der 1. Februar ist ein Sonntag. Ich weiss nicht, ob wir, also, am Montag darauf gleich den ganzen Support haben wollen ohne Vorlauf.</v>
+
+33
+00:03:26.800 --> 00:03:39.200
+<v Anna Widmer>Darf ich da etwas sagen? Wenn der Penetrationstest in der Kalenderwoche vier ist und wir nach dem Test von Alp Sec noch Befunde beheben müssen, wird der 1. Februar sehr eng.</v>
+
+34
+00:03:39.600 --> 00:03:43.200
+<v Petra Hofstetter>Was wäre denn aus eurer Sicht ein sicherer Termin?</v>
+
+35
+00:03:43.600 --> 00:03:48.400
+<v Anna Widmer>Mit einer Woche Reserve, ähm, der 9. Februar. Das ist ein Montag.</v>
+
+36
+00:03:48.800 --> 00:03:53.200
+<v Marco Bianchi>Damit könnte ich leben. Lieber eine Woche später und dafür sauber.</v>
+
+37
+00:03:53.600 --> 00:03:55.200
+<v Sandra Keller>Luca, für die Kundenbetreuung?</v>
+
+38
+00:03:55.600 --> 00:04:03.200
+<v Luca Meier>Für uns ist der Neunte besser. Dann sind die Schulungen durch und wir haben noch zwei Wochen zum Üben.</v>
+
+39
+00:04:03.600 --> 00:04:12.800
+<v Petra Hofstetter>Gut, dann entscheiden wir das so: Go-live ist neu am Montag, 9. Februar. Nicht der Erste. Sandra, nimmst du das bitte ins Protokoll.</v>
+
+40
+00:04:13.200 --> 00:04:15.200
+<v Sandra Keller>Ist notiert. Go-live 9. Februar.</v>
+
+41
+00:04:15.600 --> 00:04:20.800
+<v Marco Bianchi>Und der alte Server läuft parallel weiter bis Ende Februar, falls etwas schiefgeht.</v>
+
+42
+00:04:21.200 --> 00:04:22.400
+<v Petra Hofstetter>Einverstanden.</v>
+
+43
+00:04:22.800 --> 00:04:24.400
+<v Sandra Keller>Nächstes Traktandum, Budget. Petra?</v>
+
+44
+00:04:24.800 --> 00:04:31.600
+<v Petra Hofstetter>Also, bewilligt sind für das ganze Projekt 48'000 Franken. Davon haben wir Stand Ende November 31'500 ausgegeben.</v>
+
+45
+00:04:32.000 --> 00:04:39.200
+<v Anna Widmer>Dazu muss ich etwas ansprechen. Die Schnittstelle ist aufwendiger als offeriert. Wir rechnen mit Mehrkosten von 6'500 Franken.</v>
+
+46
+00:04:39.600 --> 00:04:45.600
+<v Petra Hofstetter>Sechstausendfünfhundert. Hmm. Ehrlich gesagt, die Verzögerung liegt bei euch, das habt ihr vorhin selber gesagt.</v>
+
+47
+00:04:46.000 --> 00:04:53.200
+<v Anna Widmer>Das stimmt, aber der Mehraufwand kommt von der Belegstruktur, die war nicht so dokumentiert wie, ähm, wie angenommen.</v>
+
+48
+00:04:53.600 --> 00:05:01.200
+<v Petra Hofstetter>Ich mache einen Vorschlag. Ich bewillige maximal 5'000 Franken zusätzlich. Über den Rest reden wir, wenn die Schnittstelle läuft.</v>
+
+49
+00:05:01.600 --> 00:05:08.000
+<v Anna Widmer>Das nehme ich so mit. Ich kläre es bis Freitag mit unserer Geschäftsleitung und melde mich.</v>
+
+50
+00:05:08.400 --> 00:05:14.000
+<v Sandra Keller>Dann halte ich fest: maximal 5'000 bewilligt, Rest offen, Anna meldet sich bis Freitag.</v>
+
+51
+00:05:14.400 --> 00:05:16.400
+<v Sandra Keller>Schulung. Luca, das ist deins.</v>
+
+52
+00:05:16.800 --> 00:05:26.000
+<v Luca Meier>Genau, ich organisiere die Schulungen. Wir machen zwei Termine, damit alle können: am 20. Januar und am 22. Januar, jeweils um 14 Uhr.</v>
+
+53
+00:05:26.400 --> 00:05:30.400
+<v Luca Meier>Raum ist das Sitzungszimmer Säntis, das habe ich schon reserviert.</v>
+
+54
+00:05:30.800 --> 00:05:32.800
+<v Petra Hofstetter>Wie viele Leute sind das?</v>
+
+55
+00:05:33.200 --> 00:05:36.000
+<v Luca Meier>Zwölf Mitarbeitende insgesamt, also sechs pro Termin.</v>
+
+56
+00:05:36.400 --> 00:05:38.400
+<v Marco Bianchi>Brauchst du von mir Testzugänge?</v>
+
+57
+00:05:38.800 --> 00:05:42.000
+<v Luca Meier>Ja, bitte, zwölf Testkonten bis am 16. Januar.</v>
+
+58
+00:05:42.400 --> 00:05:43.600
+<v Marco Bianchi>Mache ich.</v>
+
+59
+00:05:44.000 --> 00:05:49.200
+<v Anna Widmer>Wir können eine Trainerin stellen, wenn ihr wollt. Das wäre im Preis inbegriffen.</v>
+
+60
+00:05:49.600 --> 00:05:51.200
+<v Luca Meier>Das wäre super, merci.</v>
+
+61
+00:05:51.600 --> 00:05:54.800
+<v Sandra Keller>Und für die, die am Tag krank sind?</v>
+
+62
+00:05:55.200 --> 00:05:59.600
+<v Luca Meier>Wir zeichnen die erste Schulung auf, dann kann man sie nachschauen.</v>
+
+63
+00:06:00.000 --> 00:06:04.400
+<v Sandra Keller>Noch zum Support in der Startphase. Luca, wie macht ihr das?</v>
+
+64
+00:06:04.800 --> 00:06:15.200
+<v Luca Meier>In den ersten zwei Wochen nach dem Go Life ist die Hotline verlängert offen, von 7.30 bis 18.30 Uhr. Normal ist ja 8 bis 17 Uhr.</v>
+
+65
+00:06:15.600 --> 00:06:19.200
+<v Petra Hofstetter>Schafft ihr das mit den Leuten, die ihr habt?</v>
+
+66
+00:06:19.600 --> 00:06:25.600
+<v Luca Meier>Nicht ganz. Ich möchte für den Februar eine Aushilfe, 60 Prozent, befristet auf vier Wochen.</v>
+
+67
+00:06:26.000 --> 00:06:27.600
+<v Petra Hofstetter>Was kostet das ungefähr?</v>
+
+68
+00:06:28.000 --> 00:06:30.000
+<v Luca Meier>Rund 4'000 Franken, alles inklusive.</v>
+
+69
+00:06:30.400 --> 00:06:36.400
+<v Petra Hofstetter>Das geht nicht über das Projektbudget, das nehme ich über das Personalbudget. Aber ja, bewilligt.</v>
+
+70
+00:06:36.800 --> 00:06:38.400
+<v Luca Meier>Merci, das hilft sehr.</v>
+
+71
+00:06:38.800 --> 00:06:40.000
+<v Sandra Keller>Gut. Sicherheit, Marco.</v>
+
+72
+00:06:40.400 --> 00:06:49.200
+<v Marco Bianchi>Also, zwei Faktor Authentifizierung ist für alle Kunden Pflicht, da gibt es keine Ausnahme. Entweder per App oder per SMS aufs Natel.</v>
+
+73
+00:06:49.600 --> 00:06:52.400
+<v Luca Meier>Uff, da werden einige ältere Kunden anrufen.</v>
+
+74
+00:06:52.800 --> 00:06:57.200
+<v Marco Bianchi>Ja, das glaube ich auch. Darum die SMS-Variante, die ist einfacher.</v>
+
+75
+00:06:57.600 --> 00:07:01.200
+<v Petra Hofstetter>Bei Treuhanddaten diskutiere ich das nicht. Das bleibt Pflicht.</v>
+
+76
+00:07:01.600 --> 00:07:06.400
+<v Marco Bianchi>Dann der Penetrationstest. Den macht die Firma Alpsec, in der Kalenderwoche vier.</v>
+
+77
+00:07:06.800 --> 00:07:08.400
+<v Petra Hofstetter>Was kostet uns das?</v>
+
+78
+00:07:08.800 --> 00:07:12.000
+<v Marco Bianchi>3'200 Franken, das ist im Budget schon drin.</v>
+
+79
+00:07:12.400 --> 00:07:14.400
+<v Sandra Keller>Und wenn die etwas finden?</v>
+
+80
+00:07:14.800 --> 00:07:22.800
+<v Marco Bianchi>Dann haben wir bis zum Go-live gut zwei Wochen, um es zu beheben. Darum bin ich froh um den Neunten.</v>
+
+81
+00:07:23.200 --> 00:07:28.400
+<v Anna Widmer>Wir stellen in der Woche jemanden auf Pikett, damit Befunde schnell behoben werden.</v>
+
+82
+00:07:28.800 --> 00:07:33.600
+<v Luca Meier>Eine Frage von Kunden noch: Wie viele Benutzer darf ein Mandant anlegen?</v>
+
+83
+00:07:34.000 --> 00:07:37.200
+<v Anna Widmer>Im Grundpaket sind drei Benutzer pro Mandant inbegriffen.</v>
+
+84
+00:07:37.600 --> 00:07:40.800
+<v Anna Widmer>Jeder weitere Benutzer kostet fünf Franken pro Monat.</v>
+
+85
+00:07:41.200 --> 00:07:42.800
+<v Petra Hofstetter>Verrechnen wir das weiter?</v>
+
+86
+00:07:43.200 --> 00:07:47.200
+<v Sandra Keller>Das war so vorgesehen, ja. Eins zu eins, ohne Marge.</v>
+
+87
+00:07:47.600 --> 00:07:50.400
+<v Petra Hofstetter>Gut. Dann bitte auch in den Kundenbrief.</v>
+
+88
+00:07:50.800 --> 00:07:55.600
+<v Petra Hofstetter>Wo liegen die Daten eigentlich genau? Das fragt mich jeder zweite Kunde.</v>
+
+89
+00:07:56.000 --> 00:08:01.600
+<v Anna Widmer>Im Rechenzentrum in Zürich. Die Daten verlassen die Schweiz nicht, auch die Backups nicht.</v>
+
+90
+00:08:02.000 --> 00:08:04.000
+<v Petra Hofstetter>Gut. Und der Vertrag dazu?</v>
+
+91
+00:08:04.400 --> 00:08:11.600
+<v Sandra Keller>Der Auftragsbearbeitungsvertrag ist noch nicht unterschrieben. Der liegt bei mir, ich bringe das bis Ende Woche in Ordnung.</v>
+
+92
+00:08:12.000 --> 00:08:16.000
+<v Petra Hofstetter>Bitte wirklich diese Woche. Ohne den gehen wir nicht live.</v>
+
+93
+00:08:16.400 --> 00:08:17.600
+<v Sandra Keller>Verstanden.</v>
+
+94
+00:08:18.000 --> 00:08:21.600
+<v Petra Hofstetter>Und die Aufbewahrung? Wir müssen Belege zehn Jahre aufbewahren.</v>
+
+95
+00:08:22.000 --> 00:08:28.400
+<v Anna Widmer>Dokumente bleiben zehn Jahre im Archiv, danach werden sie zur Löschung vorgeschlagen, aber nicht automatisch gelöscht.</v>
+
+96
+00:08:28.800 --> 00:08:30.800
+<v Petra Hofstetter>Wichtig, nicht automatisch löschen. Gut.</v>
+
+97
+00:08:31.200 --> 00:08:32.800
+<v Sandra Keller>Kundeninformation. Luca, nochmals du.</v>
+
+98
+00:08:33.200 --> 00:08:38.000
+<v Luca Meier>Wir schreiben alle 340 Kunden an, per Brief und zusätzlich per E-Mail.</v>
+
+99
+00:08:38.400 --> 00:08:42.800
+<v Luca Meier>Den Entwurf für den Brief mache ich bis am 12. Dezember.</v>
+
+100
+00:08:43.200 --> 00:08:46.000
+<v Petra Hofstetter>Den möchte ich sehen, bevor er rausgeht.</v>
+
+101
+00:08:46.400 --> 00:08:51.200
+<v Luca Meier>Klar, ich schicke ihn dir. Versand wäre dann in der ersten Januarwoche.</v>
+
+102
+00:08:51.600 --> 00:08:54.800
+<v Sandra Keller>Mit dem neuen Datum drin, also 9. Februar.</v>
+
+103
+00:08:55.200 --> 00:08:58.000
+<v Luca Meier>Ja, logisch, gut dass du es sagst.</v>
+
+104
+00:08:58.400 --> 00:09:06.400
+<v Marco Bianchi>Schreibt bitte rein, dass man für die Anmeldung das Handy braucht. Sonst haben wir am ersten Tag das Telefon voll.</v>
+
+105
+00:09:06.800 --> 00:09:08.000
+<v Luca Meier>Notiert.</v>
+
+106
+00:09:08.400 --> 00:09:13.600
+<v Luca Meier>Noch eine Frage, die Kunden fragen immer wieder nach einer Handy-App. Kommt die?</v>
+
+107
+00:09:14.000 --> 00:09:22.400
+<v Anna Widmer>Die mobile App ist nicht Teil vom ersten Release. Die haben wir in die Phase zwei verschoben, geplant im dritten Quartal.</v>
+
+108
+00:09:22.800 --> 00:09:27.600
+<v Petra Hofstetter>Das ist für mich in Ordnung. Zuerst muss das Portal stabil laufen.</v>
+
+109
+00:09:28.000 --> 00:09:35.600
+<v Luca Meier>Gut, dann sage ich den Kunden: im Browser geht es auch auf dem Natel, eine eigene App kommt später.</v>
+
+110
+00:09:36.000 --> 00:09:38.400
+<v Sandra Keller>Dann Varia. Hat jemand noch etwas?</v>
+
+111
+00:09:38.800 --> 00:09:46.000
+<v Marco Bianchi>Nur kurz, ich bin vom 24. Dezember bis und mit 4. Januar in den Ferien. Notfälle über Anna.</v>
+
+112
+00:09:46.400 --> 00:09:51.200
+<v Anna Widmer>Wir haben über die Festtage einen Notfalldienst, die Nummer schicke ich euch.</v>
+
+113
+00:09:51.600 --> 00:10:00.000
+<v Petra Hofstetter>Und nicht vergessen, das Weihnachtsessen ist am 18. Dezember, um halb sieben im Restaurant Rössli. Bitte bis Freitag bei mir anmelden.</v>
+
+114
+00:10:00.400 --> 00:10:02.400
+<v Luca Meier>Gibt es wieder Fondue chinoise?</v>
+
+115
+00:10:02.800 --> 00:10:05.200
+<v Petra Hofstetter>Das entscheidet der Wirt, nicht ich.</v>
+
+116
+00:10:05.600 --> 00:10:10.800
+<v Sandra Keller>Gut. Die nächste Sitzung ist am 16. Dezember um 10 Uhr, wieder online.</v>
+
+117
+00:10:11.200 --> 00:10:23.600
+<v Sandra Keller>Ich fasse kurz zusammen: Go-live neu 9. Februar, Schnittstelle kommt am 19. Dezember, Mehrkosten maximal 5'000 bewilligt, Schulungen am 20. und 22. Januar, Vertrag bis Ende Woche. Stimmt das für alle?</v>
+
+118
+00:10:24.000 --> 00:10:25.200
+<v Petra Hofstetter>Stimmt.</v>
+
+119
+00:10:25.600 --> 00:10:26.800
+<v Marco Bianchi>Passt.</v>
+
+120
+00:10:27.200 --> 00:10:28.400
+<v Anna Widmer>Für uns auch.</v>
+
+121
+00:10:28.800 --> 00:10:31.600
+<v Sandra Keller>Dann merci vielmal und einen schönen Tag.</v>
+
+122
+00:10:32.000 --> 00:10:33.200
+<v Luca Meier>Tschüss zäme.</v>
