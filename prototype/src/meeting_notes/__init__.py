@@ -20,6 +20,9 @@ meeting_chat -- answering questions from the transcript
 model_reply -- reading the JSON replies of the language model
 meeting_summary -- the records for the summary of a meeting
 summariser -- summarising a meeting from its transcript
+summary_jobs -- running summaries in the background
+web_views -- turning records into data for the web page
+web_app -- the web application
 settings -- the settings of the prototype in one place
 pipeline -- putting the parts together with the settings
 """
