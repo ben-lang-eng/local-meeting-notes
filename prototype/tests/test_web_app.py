@@ -99,6 +99,51 @@ def upload(
     return response.json()["id"]
 
 
+# Page
+
+def test_page_is_served_in_german(tmp_path: Path) -> None:
+    """Return the page, marked as German for screen readers."""
+    client = make_client(tmp_path)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert '<html lang="de">' in response.text
+    assert "Lokale Sitzungsnotizen" in response.text
+
+
+def test_page_allows_content_from_this_application_only(
+        tmp_path: Path) -> None:
+    """Forbid the page to load anything from another server."""
+    client = make_client(tmp_path)
+
+    page = client.get("/").text
+
+    assert "Content-Security-Policy" in page
+    assert "default-src 'self'" in page
+    assert "http://" not in page
+    assert "https://" not in page
+
+
+@pytest.mark.parametrize(
+    ("path", "content_type"),
+    [
+        ("/static/app.css", "text/css"),
+        ("/static/app.js", "text/javascript"),
+    ],
+)
+def test_styles_and_script_are_served(
+        tmp_path: Path, path: str, content_type: str) -> None:
+    """Return the files the page needs."""
+    client = make_client(tmp_path)
+
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(content_type)
+
+
 # Meetings
 
 def test_new_application_lists_no_meetings(tmp_path: Path) -> None:

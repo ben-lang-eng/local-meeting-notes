@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only files from this application may be loaded. The page cannot
+       contact any other server. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Lokale Sitzungsnotizen</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <h1>Lokale Sitzungsnotizen</h1>
+    <p class="privacy-note">
+      Alle Daten und die KI-Modelle bleiben auf diesem Gerät.
+    </p>
+  </header>
+
+  <!-- Messages for screen readers and sighted users alike. -->
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div id="error" class="error" role="alert"></div>
+
+  <div class="layout">
+    <aside class="sidebar" aria-labelledby="meetings-heading">
+      <h2 id="meetings-heading">Sitzungen</h2>
+
+      <form id="upload-form" class="upload-form">
+        <label for="upload-file">Transkript importieren</label>
+        <input id="upload-file" name="file" type="file" accept=".vtt"
+               aria-describedby="upload-hint" required>
+        <p id="upload-hint" class="hint">
+          WebVTT-Datei (.vtt), zum Beispiel aus Microsoft Teams.
+          Höchstens 5 MB.
+        </p>
+        <button id="upload-button" type="submit">Importieren</button>
+      </form>
+
+      <p id="no-meetings" class="hint">
+        Noch keine Sitzung importiert.
+      </p>
+      <ul id="meeting-list" class="meeting-list"></ul>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="welcome">
+        <h2>So funktioniert es</h2>
+        <ol>
+          <li>Links ein Transkript importieren.</li>
+          <li>Eine Sitzung auswählen.</li>
+          <li>Fragen stellen oder eine Zusammenfassung erstellen.</li>
+        </ol>
+      </section>
+
+      <div id="meeting" hidden>
+        <h2 id="meeting-title" tabindex="-1"></h2>
+        <nav aria-label="Bereiche der Sitzung">
+          <ul class="section-nav">
+            <li><a href="#questions">Fragen</a></li>
+            <li><a href="#summary">Zusammenfassung</a></li>
+            <li><a href="#transcript">Transkript</a></li>
+          </ul>
+        </nav>
+
+        <section id="questions" aria-labelledby="questions-heading">
+          <h3 id="questions-heading">Fragen zur Sitzung</h3>
+          <form id="question-form">
+            <label for="question-input">Ihre Frage</label>
+            <input id="question-input" type="text" autocomplete="off"
+                   aria-describedby="question-hint" required>
+            <p id="question-hint" class="hint">
+              Zum Beispiel: «Was wurde zum Budget entschieden?» Die
+              Antwort dauert etwa 15 bis 40 Sekunden und nennt die
+              Stellen im Transkript, auf die sie sich stützt.
+            </p>
+            <button id="question-button" type="submit">Frage stellen</button>
+          </form>
+          <div id="answers" class="answers"></div>
+        </section>
+
+        <section id="summary" aria-labelledby="summary-heading">
+          <h3 id="summary-heading">Zusammenfassung</h3>
+          <p class="hint">
+            Die Zusammenfassung wird im Hintergrund erstellt und dauert
+            mehrere Minuten. Sie können in dieser Zeit weiterarbeiten.
+          </p>
+          <button id="summary-button" type="button">
+            Zusammenfassung erstellen
+          </button>
+          <p id="summary-progress" class="progress" hidden></p>
+          <div id="summary-result"></div>
+        </section>
+
+        <section id="transcript" aria-labelledby="transcript-heading">
+          <h3 id="transcript-heading">Transkript</h3>
+          <ol id="transcript-list" class="transcript"></ol>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

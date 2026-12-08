@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from meeting_notes import pipeline
@@ -40,6 +42,7 @@ from meeting_notes.web_views import (
 )
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+STATIC_FOLDER = Path(__file__).resolve().parent / "static"
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,12 @@ def create_app(
     )
     summary_jobs = SummaryJobs()
     app.state.summary_jobs = summary_jobs
+    app.mount("/static", StaticFiles(directory=STATIC_FOLDER), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def show_page() -> FileResponse:
+        """Return the page of the application."""
+        return FileResponse(STATIC_FOLDER / "index.html")
 
     def load_segments(meeting_id: int) -> list[Segment]:
         """Return the segments of a meeting, or answer "not found".
