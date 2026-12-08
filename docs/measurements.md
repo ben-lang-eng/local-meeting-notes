@@ -273,3 +273,76 @@ the first and in German in the second.
 - Better retrieval is the most valuable next improvement, since both
   retrieval misses led to a wrong or missing answer. Keyword search is the
   first thing to try.
+
+## 8 December 2026: summary of the sample meeting
+
+### Method
+
+Run with `prototype/scripts/evaluate_summary.py` in the development VM.
+The sample meeting was split into five sections of up to 350 words.
+`granite4.2:3b` took notes on each section as JSON: decisions, action
+items and a short summary. The result was compared with the eight
+decisions and eight action items listed in the sample data.
+
+Three versions were run. They differ in the instructions and in how the
+notes of the sections are brought together:
+
+1. Summary asked for first. A further model call combined the notes of all
+   sections and named the section each item came from.
+2. Decisions asked for first, with a wider definition of a decision and one
+   worked example in the instructions. The program joins the notes, so the
+   source of each item is exact. The model only writes the overview.
+3. As version 2, without the worked example. This is the version in the
+   repository.
+
+### Results
+
+| Measure | Version 1 | Version 2 | Version 3 |
+|---|---|---|---|
+| Time | 603 s | 400 s | 262 s |
+| Decisions produced | 7 | 26 | 13 |
+| Expected decisions found | 2 of 8 | 5 of 8 | 3 of 8 |
+| Action items produced | 13 | 10 | 0 |
+| Expected action items found | about 5 of 8 | about 4 of 8 | 0 of 8 |
+
+The counts of expected items found come from reading the three reports
+with the AI assistant. They have not been checked item by item by the
+author and are approximate.
+
+### Observations
+
+- **The result changes with the wording of the instructions more than
+  with the meeting.** Three versions gave three very different lists.
+- **Version 1 left the decisions empty** for four of five sections. The
+  model wrote them into the summary sentence. The combining call then
+  named sections in sequence, whatever the content, and took almost five
+  minutes by itself.
+- **Version 2 copied the example.** The instructions showed a sample reply
+  about choosing a supplier, and the model reported that choice as a
+  decision of the meeting. With the wider definition, most of the 26
+  entries were facts and not decisions.
+- **Version 3 produced no action items.** Several tasks appear in the
+  decisions list. Three of five sections returned no decisions.
+- **Tasks are over-assigned in versions 1 and 2.** A person mentioned near
+  a topic becomes the owner of a task that nobody was given.
+- **The overview text is the usable part.** It reads well in all versions
+  but contains single errors, such as a wrong earlier date.
+- **Writing is slow.** The model wrote 5 to 7 tokens per second in these
+  runs, against 10 on 4 December, while the VM was using swap memory.
+
+### Conclusion
+
+With this model on a processor, answering one question from a few passages
+works (see the entry above), and extracting structured decisions and
+action items from a whole meeting does not work reliably. More changes to
+the instructions would be guesswork. The fallbacks are those listed in
+[tech-stack.md](tech-stack.md): a larger model for summarising where the
+hardware allows it, and showing the overview with the relevant passages
+in place of extracted lists.
+
+### What changed as a result
+
+- The program joins the notes of the sections, so sources are exact.
+- The instructions contain no worked example.
+- Replies of the language model are limited to 1,024 tokens.
+- Tuning of the summary instructions was stopped after three versions.
