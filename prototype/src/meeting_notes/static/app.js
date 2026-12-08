@@ -9,6 +9,26 @@
 const SUMMARY_POLL_MILLISECONDS = 3000;
 const RECORDING_POLL_MILLISECONDS = 3000;
 const TRANSCRIPT_ENDING = ".vtt";
+const TIMER_MILLISECONDS = 1000;
+const RECORDER_SLICE_MILLISECONDS = 1000;
+
+/** Recording formats in order of preference, with their file ending. */
+const RECORDING_FORMATS = [
+  ["audio/webm;codecs=opus", ".webm"],
+  ["audio/ogg;codecs=opus", ".ogg"],
+  ["audio/mp4", ".mp4"],
+];
+
+/** German messages for the reasons a microphone cannot be used. */
+const MICROPHONE_MESSAGES = {
+  NotAllowedError: "Der Zugriff auf das Mikrofon wurde nicht erlaubt. "
+    + "Bitte erlauben Sie ihn in den Einstellungen des Browsers und "
+    + "versuchen Sie es erneut.",
+  NotFoundError: "Es wurde kein Mikrofon gefunden. Bitte schliessen "
+    + "Sie ein Mikrofon an und versuchen Sie es erneut.",
+  NotReadableError: "Das Mikrofon kann nicht verwendet werden. Bitte "
+    + "prüfen Sie, ob ein anderes Programm es belegt.",
+};
 
 /** German messages for the errors the application reports. */
 const ERROR_MESSAGES = [
@@ -45,6 +65,11 @@ const elements = {
   uploadFile: document.getElementById("upload-file"),
   uploadButton: document.getElementById("upload-button"),
   recordingProgress: document.getElementById("recording-progress"),
+  recordButton: document.getElementById("record-button"),
+  discardButton: document.getElementById("discard-button"),
+  recordIndicator: document.getElementById("record-indicator"),
+  recordTime: document.getElementById("record-time"),
+  recorderHint: document.getElementById("recorder-hint"),
   noMeetings: document.getElementById("no-meetings"),
   meetingList: document.getElementById("meeting-list"),
   welcome: document.getElementById("welcome"),
@@ -66,6 +91,12 @@ const state = {
   selectedId: null,
   summaryTimer: null,
   summaryStarted: null,
+  recorder: null,
+  recorderStream: null,
+  recorderParts: [],
+  recorderStarted: null,
+  recorderTimer: null,
+  recorderDiscarded: false,
 };
 
 /**
@@ -393,18 +424,18 @@ async function importRecording(content) {
   return job.meeting;
 }
 
-/** Import the chosen transcript or recording and show the new meeting. */
-async function uploadFile(event) {
-  event.preventDefault();
-  const file = elements.uploadFile.files[0];
-  if (!file) {
-    showError("Bitte wählen Sie zuerst eine Datei.");
-    elements.uploadFile.focus();
-    return;
-  }
-
+/**
+ * Import a transcript or recording and show the new meeting.
+ *
+ * Importing and recording are blocked until the import has ended, so
+ * that only one of them runs at a time.
+ *
+ * @param {File} file - the transcript or recording
+ */
+async function importFile(file) {
   showError("");
   elements.uploadButton.disabled = true;
+  elements.recordButton.disabled = true;
   const content = new FormData();
   content.append("file", file);
   const isTranscript = file.name.toLowerCase().endsWith(TRANSCRIPT_ENDING);
@@ -422,7 +453,207 @@ async function uploadFile(event) {
     await loadMeetings().catch(() => {});
   } finally {
     elements.uploadButton.disabled = false;
+    elements.recordButton.disabled = false;
   }
+}
+
+/** Import the file chosen in the form. */
+async function uploadFile(event) {
+  event.preventDefault();
+  const file = elements.uploadFile.files[0];
+  if (!file) {
+    showError("Bitte wählen Sie zuerst eine Datei.");
+    elements.uploadFile.focus();
+    return;
+  }
+  await importFile(file);
+}
+
+/**
+ * Write a number with two digits.
+ *
+ * @param {number} value - a number from 0 to 99
+ * @returns {string} the number, with a leading zero if needed
+ */
+function twoDigits(value) {
+  return String(value).padStart(2, "0");
+}
+
+/**
+ * Return the name for a recording that starts at the given time.
+ *
+ * The name becomes the title of the meeting. It contains no
+ * characters that are forbidden in file names.
+ *
+ * @param {Date} started - when the recording started
+ * @param {string} ending - file ending of the recording format
+ * @returns {string} for example "Aufnahme 2026-12-11 11.00.webm"
+ */
+function recordingFileName(started, ending) {
+  const day = [
+    started.getFullYear(),
+    twoDigits(started.getMonth() + 1),
+    twoDigits(started.getDate()),
+  ].join("-");
+  const time = `${twoDigits(started.getHours())}.`
+    + twoDigits(started.getMinutes());
+  return `Aufnahme ${day} ${time}${ending}`;
+}
+
+/**
+ * Return the recording format this browser supports.
+ *
+ * @returns {string[]} the format and its file ending; the format is
+ *   empty if the browser has to choose it
+ */
+function chooseRecordingFormat() {
+  const supported = RECORDING_FORMATS.find(
+    ([format]) => MediaRecorder.isTypeSupported(format));
+  return supported ?? ["", ".webm"];
+}
+
+/** Show how long the recording has been running. */
+function showRecordingTime() {
+  const seconds = Math.floor((Date.now() - state.recorderStarted) / 1000);
+  elements.recordTime.textContent =
+    `${twoDigits(Math.floor(seconds / 60))}:${twoDigits(seconds % 60)}`;
+}
+
+/**
+ * Show whether a recording is running.
+ *
+ * @param {boolean} running - true while the microphone is recorded
+ */
+function showRecorderState(running) {
+  elements.recordButton.textContent =
+    running ? "Aufnahme beenden" : "Aufnahme starten";
+  elements.discardButton.hidden = !running;
+  elements.recordIndicator.hidden = !running;
+  elements.uploadButton.disabled = running;
+}
+
+/** Start recording the microphone. */
+async function startRecording() {
+  showError("");
+  showStatus("");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (error) {
+    showError(MICROPHONE_MESSAGES[error.name]
+      ?? `Die Aufnahme konnte nicht gestartet werden (${error.name}).`);
+    return;
+  }
+
+  const [format, ending] = chooseRecordingFormat();
+  let recorder;
+  try {
+    recorder = new MediaRecorder(
+      stream, format ? { mimeType: format } : {});
+    recorder.start(RECORDER_SLICE_MILLISECONDS);
+  } catch (error) {
+    // Nothing is recorded, so the microphone is released again.
+    stream.getTracks().forEach((track) => track.stop());
+    showError(
+      `Die Aufnahme konnte nicht gestartet werden (${error.name}).`);
+    return;
+  }
+  state.recorder = recorder;
+  state.recorderStream = stream;
+  state.recorderParts = [];
+  state.recorderStarted = Date.now();
+  state.recorderDiscarded = false;
+  recorder.addEventListener("dataavailable", (event) => {
+    state.recorderParts.push(event.data);
+  });
+  recorder.addEventListener(
+    "stop", () => finishRecording(format, ending), { once: true });
+
+  showRecordingTime();
+  state.recorderTimer = setInterval(showRecordingTime, TIMER_MILLISECONDS);
+  showRecorderState(true);
+  showStatus("Die Aufnahme läuft. Das Mikrofon ist eingeschaltet.");
+}
+
+/**
+ * Switch the microphone off and import what was recorded.
+ *
+ * Runs when the recorder has stopped, whether the recording was
+ * ended or discarded.
+ *
+ * @param {string} format - format of the recording
+ * @param {string} ending - file ending of that format
+ */
+async function finishRecording(format, ending) {
+  clearInterval(state.recorderTimer);
+  // Stopping the tracks releases the microphone, so the browser no
+  // longer shows that it is in use.
+  state.recorderStream.getTracks().forEach((track) => track.stop());
+  const parts = state.recorderParts;
+  const started = new Date(state.recorderStarted);
+  state.recorder = null;
+  state.recorderStream = null;
+  state.recorderParts = [];
+  showRecorderState(false);
+  elements.recordButton.focus();
+
+  if (state.recorderDiscarded) {
+    showStatus("Die Aufnahme wurde verworfen. Es wurde nichts "
+      + "gespeichert.");
+    return;
+  }
+  const recording = new Blob(parts, { type: format || parts[0]?.type });
+  if (recording.size === 0) {
+    showStatus("");
+    showError("Es wurde nichts aufgenommen. Bitte versuchen Sie es "
+      + "erneut.");
+    return;
+  }
+  await importFile(new File(
+    [recording], recordingFileName(started, ending),
+    { type: recording.type }));
+}
+
+/** Start a recording, or end the running one and import it. */
+async function toggleRecording() {
+  if (state.recorder) {
+    state.recorder.stop();
+  } else {
+    await startRecording();
+  }
+}
+
+/** End the running recording without keeping it. */
+function discardRecording() {
+  if (state.recorder) {
+    state.recorderDiscarded = true;
+    state.recorder.stop();
+  }
+}
+
+/**
+ * Ask before the page is left while a recording is running.
+ *
+ * @param {BeforeUnloadEvent} event - the event of leaving the page
+ */
+function warnBeforeLeaving(event) {
+  if (state.recorder) {
+    event.preventDefault();
+  }
+}
+
+/** Offer recording only where the browser can record. */
+function setUpRecorder() {
+  if (navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
+    elements.recordButton.addEventListener("click", toggleRecording);
+    elements.discardButton.addEventListener("click", discardRecording);
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return;
+  }
+  elements.recordButton.hidden = true;
+  elements.recorderHint.textContent =
+    "Dieser Browser kann das Mikrofon nicht aufnehmen. Sie können "
+    + "eine Aufnahme aus einem anderen Programm importieren.";
 }
 
 /**
@@ -550,4 +781,5 @@ async function startSummary() {
 elements.uploadForm.addEventListener("submit", uploadFile);
 elements.questionForm.addEventListener("submit", askQuestion);
 elements.summaryButton.addEventListener("click", startSummary);
+setUpRecorder();
 loadMeetings().catch((error) => showError(error.message));

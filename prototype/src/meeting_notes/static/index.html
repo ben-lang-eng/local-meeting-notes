@@ -40,8 +40,29 @@
           dauert etwa so lange wie die Aufnahme selbst.
         </p>
         <button id="upload-button" type="submit">Importieren</button>
-        <p id="recording-progress" class="progress" hidden></p>
       </form>
+
+      <div class="recorder">
+        <h3 id="recorder-heading">Sitzung aufnehmen</h3>
+        <p id="recorder-hint" class="hint">
+          Nimmt das Mikrofon dieses Geräts auf und wandelt die Aufnahme
+          danach in Text um. Stimmen aus einem Videoanruf werden nur
+          aufgenommen, wenn sie über den Lautsprecher zu hören sind.
+          Bitte informieren Sie alle Anwesenden, bevor Sie aufnehmen.
+        </p>
+        <button id="record-button" type="button"
+                aria-describedby="recorder-hint">
+          Aufnahme starten
+        </button>
+        <button id="discard-button" type="button" class="secondary" hidden>
+          Aufnahme verwerfen
+        </button>
+        <p id="record-indicator" class="recording" hidden>
+          Aufnahme läuft: <span id="record-time">00:00</span>
+        </p>
+      </div>
+
+      <p id="recording-progress" class="progress" hidden></p>
 
       <p id="no-meetings" class="hint">
         Noch keine Sitzung importiert.
@@ -53,7 +74,10 @@
       <section id="welcome">
         <h2>So funktioniert es</h2>
         <ol>
-          <li>Links ein Transkript oder eine Aufnahme importieren.</li>
+          <li>
+            Links ein Transkript oder eine Aufnahme importieren, oder
+            eine Sitzung mit dem Mikrofon aufnehmen.
+          </li>
           <li>Eine Sitzung auswählen.</li>
           <li>Fragen stellen oder eine Zusammenfassung erstellen.</li>
         </ol>

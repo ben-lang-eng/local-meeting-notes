@@ -179,6 +179,33 @@ button:disabled {
   cursor: progress;
 }
 
+button.secondary {
+  color: var(--text);
+  background: var(--background);
+  border-color: var(--border);
+}
+
+.recorder {
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 0.0625rem solid var(--border);
+}
+
+.recorder button {
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+/* A running recording is marked by a bar, bold text and its words,
+   not by colour alone (1.4.1). */
+.recording {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  color: var(--error);
+  background: var(--error-surface);
+  border-left: 0.4rem solid var(--error);
+}
+
 .meeting-list,
 .section-nav {
   list-style: none;

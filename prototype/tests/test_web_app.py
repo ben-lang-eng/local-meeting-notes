@@ -145,6 +145,16 @@ def test_page_is_served_in_german(tmp_path: Path) -> None:
     assert "Lokale Sitzungsnotizen" in response.text
 
 
+def test_page_offers_to_record_the_microphone(tmp_path: Path) -> None:
+    """Show a button to record, and say what is recorded."""
+    client = make_client(tmp_path)
+
+    page = client.get("/").text
+
+    assert "Aufnahme starten" in page
+    assert "Mikrofon" in page
+
+
 def test_page_allows_content_from_this_application_only(
         tmp_path: Path) -> None:
     """Forbid the page to load anything from another server."""
@@ -570,6 +580,26 @@ def test_recording_of_unsupported_type_is_refused(
     assert response.status_code == 400
     assert "not supported" in response.json()["detail"]
     assert transcriber.calls == []
+
+
+@pytest.mark.parametrize(
+    "file_name",
+    [
+        "Aufnahme 2026-12-11 11.00.webm",
+        "Aufnahme 2026-12-11 11.00.ogg",
+        "Aufnahme 2026-12-11 11.00.mp4",
+    ],
+)
+def test_recording_made_on_the_page_becomes_a_meeting(
+        tmp_path: Path, file_name: str) -> None:
+    """Accept each format a browser records in, and keep its title."""
+    client = make_client(tmp_path)
+
+    job_id = upload_recording(client, file_name)
+
+    state = client.get(f"/api/recordings/{job_id}").json()
+    assert state["status"] == "done"
+    assert state["meeting"]["title"] == "Aufnahme 2026-12-11 11.00"
 
 
 def test_recording_with_upper_case_ending_is_accepted(
