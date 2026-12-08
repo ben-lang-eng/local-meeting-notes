@@ -6,11 +6,10 @@ Embedder -- abstract base class shared by all embedders
 OllamaEmbedder -- embedder that calls a local Ollama server
 """
 
-import json
-import urllib.error
-import urllib.request
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+
+from meeting_notes.ollama_client import OllamaClient, OllamaError
 
 
 class EmbeddingError(RuntimeError):
@@ -82,10 +81,9 @@ class OllamaEmbedder(Embedder):
         timeout_seconds -- longest wait for an answer (default 120)
         """
         self._model = model
-        self._url = base_url.rstrip("/") + "/api/embed"
+        self._client = OllamaClient(base_url, timeout_seconds)
         self._document_prefix = document_prefix
         self._question_prefix = question_prefix
-        self._timeout_seconds = timeout_seconds
 
     @property
     def identity(self) -> str:
@@ -132,43 +130,18 @@ class OllamaEmbedder(Embedder):
         if not inputs:
             return []
 
-        body = self._send({"model": self._model, "input": inputs})
-
         try:
-            vectors = json.loads(body)["embeddings"]
-        except (ValueError, KeyError, TypeError) as error:
+            answer = self._client.post(
+                "/api/embed", {"model": self._model, "input": inputs})
+        except OllamaError as error:
+            raise EmbeddingError(str(error)) from error
+
+        vectors = answer.get("embeddings")
+        if not isinstance(vectors, list):
             raise EmbeddingError(
-                "Ollama returned an answer that could not be read."
-            ) from error
+                "Ollama returned an answer that could not be read.")
         if len(vectors) != len(inputs):
             raise EmbeddingError(
                 f"Ollama returned {len(vectors)} vectors"
                 f" for {len(inputs)} texts.")
         return vectors
-
-    def _send(self, payload: dict[str, object]) -> bytes:
-        """Return the body of Ollama's answer to an embedding request.
-
-        Arguments:
-        payload -- the request content, sent as JSON
-
-        Raise EmbeddingError if Ollama cannot be reached or answers
-        with an error status.
-        """
-        request = urllib.request.Request(
-            self._url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-        )
-        try:
-            with urllib.request.urlopen(
-                    request, timeout=self._timeout_seconds) as response:
-                return response.read()
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", errors="replace")
-            raise EmbeddingError(
-                f"Ollama reported an error ({error.code}): {detail}"
-            ) from error
-        except (urllib.error.URLError, TimeoutError) as error:
-            raise EmbeddingError(
-                f"Ollama is not reachable at {self._url}.") from error
