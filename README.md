@@ -113,12 +113,14 @@ the target hardware. The figures that count are measured on Windows itself,
 with Ollama restricted to the processor so that they match an office laptop
 without a graphics card.
 
-Nothing is installed from the Python package index for this: the measurement
-scripts below use only Python's standard library. Running the web page or
-measuring transcription on Windows would need the packages from the lockfile,
-and is not part of these steps.
+The guide has two parts. The first measures the language model and installs
+nothing from the Python package index: its scripts use only Python's standard
+library. The second measures transcription and needs the packages from the
+lockfile. It can be left out.
 
 All commands are for PowerShell.
+
+### Part 1: language model
 
 1. **Check Python.** Version 3.12 or newer is needed.
 
@@ -197,5 +199,72 @@ models and name them in `src\meeting_notes\settings.py` for the measurement:
 ollama create granite4.2-cpu -f Modelfile
 ```
 
-These steps were written in the Linux VM and have not yet been run on
+### Part 2: transcription
+
+This part installs packages on Windows, which is the exposure described in
+[docs/development-environment.md](docs/development-environment.md). The
+packages come from the lockfile only, in the versions that already ran in the
+VM. It needs Python 3.12 to 3.14, [uv](https://docs.astral.sh/uv/), an
+internet connection for steps 10 to 12, and about 3 GB of disk space.
+
+Ollama is not used here and can stay closed. Transcription always runs on the
+processor, so nothing has to be set for the graphics card.
+
+10. **Install the packages from the lockfile.** In the `prototype` folder:
+
+    ```powershell
+    uv sync --locked --no-dev
+    ```
+
+    The command must not change `uv.lock`. If it reports that the lockfile
+    is out of date, stop and do not install.
+
+11. **Download the test recordings.** 80 short public clips, about 21 MB,
+    from huggingface.co. They are written to `data\audio`, which git
+    ignores.
+
+    ```powershell
+    $env:PYTHONPATH = "src"
+    .venv\Scripts\python.exe scripts\fetch_test_audio.py
+    ```
+
+12. **Download the two speech models** by transcribing one clip with each.
+    Together they are about 2 GB. This is the last step that uses the
+    internet.
+
+    ```powershell
+    .venv\Scripts\python.exe scripts\transcribe.py ..\data\audio\tuda-de\clip_001.wav ..\data\clip-small.vtt --model small --download
+    .venv\Scripts\python.exe scripts\transcribe.py ..\data\audio\tuda-de\clip_001.wav ..\data\clip-turbo.vtt --model turbo --download
+    ```
+
+13. **Measure both models on both sets.** Close other programs first and
+    keep the laptop on mains power. In the VM the two runs took about ten
+    minutes each.
+
+    ```powershell
+    .venv\Scripts\python.exe scripts\evaluate_transcription.py ..\data\audio\tuda-de --report ..\data\transcription-tuda-de-windows.md
+    .venv\Scripts\python.exe scripts\evaluate_transcription.py ..\data\audio\swiss-parliament --report ..\data\transcription-swiss-parliament-windows.md
+    ```
+
+    While `turbo` runs, note the memory of the `python.exe` process in the
+    Task Manager. Memory use was not measured in the VM.
+
+14. **Record the results** in [docs/measurements.md](docs/measurements.md):
+    for each model and set the time, the speed against real time and the
+    word error rate from the printed table, and the memory noted in step 13.
+    The word error rates should be close to those from the VM. The speed is
+    the figure that decides between `small` and `turbo`.
+
+15. **Try the web page (optional).** With the packages installed, the page
+    runs on Windows as well. It needs Ollama running, with or without the
+    graphics card.
+
+    ```powershell
+    .venv\Scripts\python.exe scripts\serve.py
+    ```
+
+    Then open http://127.0.0.1:8000 and import
+    `data\samples\kundenportal-meeting.vtt` or one of the test clips.
+
+Both parts were written in the Linux VM and have not yet been run on
 Windows.
