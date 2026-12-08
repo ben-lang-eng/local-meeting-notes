@@ -209,14 +209,15 @@ class VttParser(TranscriptParser):
         text_lines -- the lines of the cue after its timing line
 
         The speaker is the name in the first voice tag, or None when
-        there is no voice tag. The text has all tags removed, character
-        references such as "&amp;" resolved, and line breaks and
-        repeated spaces replaced by single spaces.
+        there is no voice tag. The text has all tags removed, and line
+        breaks and repeated spaces replaced by single spaces. Character
+        references such as "&amp;" are resolved in speaker and text.
         """
         raw = " ".join(text_lines)
 
         voice = self._VOICE_TAG.search(raw)
-        speaker = voice.group(1).strip() if voice else None
+        speaker = (
+            html.unescape(voice.group(1)).strip() if voice else None)
 
         without_tags = self._ANY_TAG.sub("", raw)
         text = " ".join(html.unescape(without_tags).split())

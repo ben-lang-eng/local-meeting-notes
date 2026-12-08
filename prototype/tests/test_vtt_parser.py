@@ -243,6 +243,21 @@ def test_parse_markup_and_references_are_resolved(parser: VttParser) -> None:
     assert segments[0].text == "Kosten & Termine"
 
 
+def test_parse_references_in_speaker_name_are_resolved(
+        parser: VttParser) -> None:
+    """Resolve character references in the name of the speaker."""
+    text = (
+        "WEBVTT\n"
+        "\n"
+        "00:00:01.000 --> 00:00:04.000\n"
+        "<v Meier &amp; Söhne>Guten Tag.</v>\n"
+    )
+
+    segments = parser.parse(text)
+
+    assert segments[0].speaker == "Meier & Söhne"
+
+
 def test_parse_non_ascii_text_is_preserved(parser: VttParser) -> None:
     """Keep umlauts and other non-ASCII characters unchanged."""
     text = (
