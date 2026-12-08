@@ -5,10 +5,13 @@ NOT_FOUND_TEXTS -- the "no answer" message in each supported language
 MeetingChat -- answers a question with passages of the transcript
 """
 
-import json
-
 from meeting_notes.answer import Answer, Citation
 from meeting_notes.language_model import LanguageModel, LanguageModelError
+from meeting_notes.model_reply import (
+    parse_json_object,
+    require_text,
+    select_numbers,
+)
 from meeting_notes.retriever import Retriever
 from meeting_notes.timecode import format_timecode
 
@@ -182,25 +185,10 @@ class MeetingChat:
         Raise LanguageModelError if the reply is not JSON with the
         fields found, answer and sources of the right types.
         """
-        try:
-            data = json.loads(reply)
-            found = data["found"]
-            text = data["answer"]
-            sources = data["sources"]
-        except (ValueError, KeyError, TypeError) as error:
-            raise LanguageModelError(
-                "The model's reply could not be read.") from error
-        if (not isinstance(found, bool) or not isinstance(text, str)
-                or not isinstance(sources, list)):
+        data = parse_json_object(reply)
+        found = data.get("found")
+        if not isinstance(found, bool):
             raise LanguageModelError("The model's reply could not be read.")
-
-        numbers = []
-        for source in sources:
-            is_number = isinstance(source, int) and not isinstance(
-                source, bool)
-            if (is_number and 1 <= source <= passage_count
-                    and source not in numbers):
-                numbers.append(source)
-
-        text = text.strip()
+        text = require_text(data.get("answer"))
+        numbers = select_numbers(data.get("sources"), passage_count)
         return found and bool(text), text, numbers
