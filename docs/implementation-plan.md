@@ -76,6 +76,31 @@ An audio capture experiment of two to three days runs at the start, so that
 a failure there is known early. The range is wide because audio capture on
 Windows, a small model's German and packaging are all uncertain.
 
+## Extensions considered
+
+These are not part of the figures above.
+
+| Extension | Content | Estimate |
+|---|---|---|
+| Import of minutes | Minutes of earlier meetings as PDF or Word files that contain text. Passages are referenced by page, because minutes have no times and often no speakers. Scanned and password-protected files are recognised and refused with a reason. | 4-6 h in the prototype; 1-2 days in the internal tool |
+| Scanned minutes | Text recognition (OCR) for PDFs that are pictures of pages, running locally | Not estimated |
+
+Minutes are often the only record of an older meeting, so importing them
+makes the chat useful for meetings that were never recorded. Three things
+make them different from a transcript:
+
+- **References.** Sources are shown as times today. For minutes they have
+  to be shown as pages, which touches the store and the page.
+- **Layout.** Headers, footers, tables and columns can come out as stray
+  lines or in the wrong order. Simple minutes work better than heavily
+  formatted ones.
+- **A new dependency.** Reading PDF text needs a library, which is chosen
+  under the rules in
+  [development-environment.md](development-environment.md).
+
+Minutes are already a summary. The chat is the function that gains from
+them; the summary function adds little.
+
 ## Risks
 
 | Risk | Response |
