@@ -10,4 +10,6 @@ chunk -- the Chunk record for one searchable passage
 chunker -- grouping of segments into chunks
 embedder -- turning text into vectors with an embedding model
 vector_store -- storage of chunks and their vectors in SQLite
+indexer -- preparing a meeting for search
+retriever -- finding the passages that best match a question
 """
