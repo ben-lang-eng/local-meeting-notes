@@ -186,3 +186,90 @@ Memory when loaded: 528 MB for `embeddinggemma-2:270m` and 1.2 GB for
   score cut-off.
 - Keyword search and a longer test transcript are the next things to try
   against the questions that failed.
+
+## 8 December 2026: answers to the sample questions
+
+### Method
+
+Run with `prototype/scripts/evaluate_answers.py` in the development VM.
+For each of the 24 questions, the three best passages (chunks of about 80
+words, `embeddinggemma-2:270m`) were given to `granite4.2:3b`, which had to
+answer from them alone, name the passages it used, and report when they
+contain no answer. Thinking mode was off, the temperature 0.2 and the
+context 8,192 tokens.
+
+The script checks three things automatically. Whether an answer is correct
+was judged by the author, reading each answer against the expected one.
+
+Two runs were made. In the first, the model was told to answer in the
+language of the question. In the second, it was told to answer in German,
+and the "no answer" message came from the code.
+
+### Automatic checks
+
+| Check | First run | Second run |
+|---|---|---|
+| Answerable questions reported as found | 21/22 | 21/22 |
+| Unanswerable questions reported as not found | 2/2 | 2/2 |
+| Answering passage was given to the model | 20/22 | 20/22 |
+| Found answers that cite an answering passage | 18/21 | 17/21 |
+| Median time per answer | 17 s | 14 s |
+| Longest time per answer | 27 s | 23 s |
+
+Another program used the processor during part of the first run, so its
+times are less reliable. Granite used 3.1 GB of memory with the context of
+8,192 tokens, as predicted on 4 December.
+
+### Review by hand
+
+Verdicts of the author on the 22 answerable questions:
+
+| Verdict | First run | Second run |
+|---|---|---|
+| Correct, in German | 14 | 19 |
+| Correct, but in English | 5 | 0 |
+| Incorrect | 3 (q07, q20, q22) | 3 (q07, q20, q22) |
+
+An answer counts as correct when it answers what was asked. The expected
+answers in the question file sometimes say more: for q16 they include a
+deadline that the question does not ask for.
+
+The two unanswerable questions were refused in both runs, in English in
+the first and in German in the second.
+
+### Observations
+
+- **The instruction "answer in the language of the question" was not
+  followed reliably.** In the first run, eight of the 23 German questions
+  were answered in English. Naming the language outright fixed this for
+  all of them.
+- **Wrong answers follow from retrieval misses.** For q20 and q22 the
+  answering passage was not among the three given to the model. For q20
+  the model reported no answer, which is the safe outcome. For q22, the
+  English question, it gave the superseded date, and in the first run it
+  also invented a year that appears nowhere in the transcript.
+- **The model drops and adds details.** For q07 it had the right passages
+  and still left out one of the two amounts. Some correct answers
+  carry an unrelated extra sentence.
+- **The final decision was found.** Asked for the go-live date, the model
+  gave 9 February and not one of the two earlier dates.
+- **Citations make errors checkable.** In q22 the cited passage does not
+  contain the date given, which a reader would see at once.
+- **Some correct answers cite a neighbouring passage** and not the one
+  that holds the answer, because consecutive chunks overlap.
+
+### Limits of this evaluation
+
+- One short, invented and clean transcript, and 24 questions.
+- Questions, expected answers and transcript were drafted with an AI
+  assistant. The verdicts are the author's.
+- Times are from the VM and are not valid for the target laptop.
+
+### What changed as a result
+
+- The answer language is a setting, named explicitly in the prompt, with
+  German as the default.
+- The "no answer" message is fixed text from the code.
+- Better retrieval is the most valuable next improvement, since both
+  retrieval misses led to a wrong or missing answer. Keyword search is the
+  first thing to try.
