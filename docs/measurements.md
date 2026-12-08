@@ -346,3 +346,85 @@ in place of extracted lists.
 - The instructions contain no worked example.
 - Replies of the language model are limited to 1,024 tokens.
 - Tuning of the summary instructions was stopped after three versions.
+
+## 8 December 2026: transcription of test recordings
+
+### Method
+
+Run with `prototype/scripts/evaluate_transcription.py` in the development
+VM, on the processor, with faster-whisper 1.2.1 and 8-bit weights. The
+language was set to German. Two Whisper models were compared: `small` and
+`turbo` (large-v3-turbo).
+
+The test recordings are 40 short clips from each of two public corpora,
+fetched with `prototype/scripts/fetch_test_audio.py`:
+
+| Set | Content | Length | Words |
+|---|---|---|---|
+| Tuda-De | Standard German sentences read aloud by volunteers | 333 s | 664 |
+| Swiss Parliaments Corpus | Swiss German speeches from the parliament of the canton of Bern | 276 s | 613 |
+
+The measure is the word error rate: the number of words that have to be
+replaced, removed or added to turn the transcribed text into the reference
+text, divided by the number of words in the reference. Case and
+punctuation are ignored. Speed is the length of the audio divided by the
+time taken, without the time to load the model.
+
+### Results
+
+| Model | Set | Word errors | Word error rate | Speed against real time | Clips without error |
+|---|---|---|---|---|---|
+| small | Tuda-De | 67 of 664 | 10.1% | 2.1x | 12 of 40 |
+| turbo | Tuda-De | 41 of 664 | 6.2% | 0.9x | 18 of 40 |
+| small | Swiss Parliaments | 242 of 613 | 39.5% | 1.9x | 9 of 40 |
+| turbo | Swiss Parliaments | 184 of 613 | 30.0% | 0.8x | 5 of 40 |
+
+The `turbo` model takes 1.5 GB on disk.
+
+### Observations
+
+- **Standard German works.** Most errors on Tuda-De are single words:
+  a similar-sounding word, a name, or a compound split differently.
+- **Swiss German is much worse, with both models.** About every third
+  word differs from the reference with `turbo`.
+- **Part of the Swiss German error is not a hearing error.** The
+  reference is the official protocol, which is edited Standard German.
+  The model writes closer to what was said. "Wie zum Beispiel
+  Ergänzungsleistungen" counts as several errors against "wie
+  beispielsweise die EL". The rate therefore overstates how wrong the
+  text is, by an amount that was not measured.
+- **Some errors change the meaning.** A number was heard as 275 in place
+  of 175, by both models. Such errors matter more for meeting notes than
+  the rate shows.
+- **The larger model is slower than real time here.** With `turbo`, an
+  hour of meeting would take over an hour in the VM. `small` needs about
+  half an hour.
+
+### Limits of this evaluation
+
+- **Short, clean clips.** Each clip is one sentence by one speaker. A
+  meeting has several speakers, interruptions, laptop microphones and
+  mixed languages. None of that was tested.
+- **Small sample.** 40 clips per set, about five minutes each. A few
+  clips move the rate by whole percentage points.
+- **One dialect region.** All Swiss German clips are from Bern.
+- **Speed is from the VM,** with four processor threads and other
+  programs running at times. It says little about a Windows laptop.
+- **Memory use was not measured.**
+- **Speakers are not recognised.** Whisper does not tell speakers apart,
+  so the transcript of a recording names nobody.
+- **The licence of the Swiss corpus is not stated on its dataset page.**
+  A paper by its authors names MIT. The clips are used for measuring only
+  and are not in the repository.
+
+### What changed as a result
+
+- The page labels a transcript that comes from a recording, and says that
+  words can be wrong, especially in dialect.
+- `av` is held below version 19, because faster-whisper 1.2.1 fails with
+  it.
+- The default model is `turbo`, chosen before these figures were known.
+  Whether the gain in accuracy is worth the loss in speed is open until
+  both are measured on Windows.
+- Swiss German stays the largest open risk of the concept. Fine-tuned
+  models for German and Swiss German exist and were not tried.
