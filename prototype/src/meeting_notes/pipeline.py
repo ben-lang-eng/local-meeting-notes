@@ -1,0 +1,48 @@
+"""Putting the parts of the prototype together with its settings.
+
+Exports:
+create_indexer -- return an indexer that uses the configured models
+create_chat -- return a chat that uses the configured models
+"""
+
+from meeting_notes.chunker import Chunker
+from meeting_notes.embedder import OllamaEmbedder
+from meeting_notes.indexer import MeetingIndexer
+from meeting_notes.language_model import OllamaLanguageModel
+from meeting_notes.meeting_chat import MeetingChat
+from meeting_notes.retriever import Retriever
+from meeting_notes.settings import (
+    CHUNK_WORDS,
+    EMBEDDING_MODEL,
+    LANGUAGE_MODEL,
+    PASSAGE_COUNT,
+)
+from meeting_notes.vector_store import VectorStore
+
+
+def create_indexer(vector_store: VectorStore) -> MeetingIndexer:
+    """Return an indexer that uses the configured chunk size and model.
+
+    Arguments:
+    vector_store -- where chunks and vectors are saved
+    """
+    return MeetingIndexer(
+        Chunker(max_words=CHUNK_WORDS),
+        OllamaEmbedder(EMBEDDING_MODEL),
+        vector_store,
+    )
+
+
+def create_chat(
+        vector_store: VectorStore,
+        passage_count: int = PASSAGE_COUNT) -> MeetingChat:
+    """Return a chat that uses the configured models.
+
+    Arguments:
+    vector_store -- holds the chunks and vectors of the meetings
+    passage_count -- number of passages given to the language model
+        (default: the configured number)
+    """
+    retriever = Retriever(OllamaEmbedder(EMBEDDING_MODEL), vector_store)
+    return MeetingChat(
+        retriever, OllamaLanguageModel(LANGUAGE_MODEL), passage_count)

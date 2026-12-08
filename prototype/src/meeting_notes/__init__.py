@@ -14,4 +14,9 @@ indexer -- preparing a meeting for search
 retriever -- finding the passages that best match a question
 ollama_client -- sending requests to the local Ollama server
 language_model -- generating text with a language model
+timecode -- showing a time within a meeting as text
+answer -- the records for an answer and its sources
+meeting_chat -- answering questions from the transcript
+settings -- the settings of the prototype in one place
+pipeline -- putting the parts together with the settings
 """

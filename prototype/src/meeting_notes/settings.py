@@ -1,0 +1,17 @@
+"""Settings of the prototype in one place.
+
+The values are the ones chosen in docs/tech-stack.md and confirmed by
+the results in docs/measurements.md. Changing a model is a change to
+one line here.
+
+Exports:
+LANGUAGE_MODEL -- Ollama name of the model that writes answers
+EMBEDDING_MODEL -- Ollama name of the model that embeds text
+CHUNK_WORDS -- word limit of a chunk
+PASSAGE_COUNT -- number of passages given to the language model
+"""
+
+LANGUAGE_MODEL = "granite4.2:3b"
+EMBEDDING_MODEL = "embeddinggemma-2:270m"
+CHUNK_WORDS = 80
+PASSAGE_COUNT = 3
