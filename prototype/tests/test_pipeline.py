@@ -10,7 +10,12 @@ import pytest
 
 from meeting_notes.indexer import MeetingIndexer
 from meeting_notes.meeting_chat import MeetingChat
-from meeting_notes.pipeline import create_chat, create_indexer
+from meeting_notes.pipeline import (
+    create_chat,
+    create_indexer,
+    create_summariser,
+)
+from meeting_notes.summariser import MeetingSummariser
 from meeting_notes.vector_store import VectorStore
 
 
@@ -48,3 +53,17 @@ def test_create_chat_rejects_passage_count_below_one(
     """Refuse a passage count that gives the model no passages."""
     with pytest.raises(ValueError, match="passage_count"):
         create_chat(store, passage_count=0)
+
+
+def test_create_summariser_returns_a_summariser() -> None:
+    """Build a summariser from the settings without calling Ollama."""
+    summariser = create_summariser()
+
+    assert isinstance(summariser, MeetingSummariser)
+
+
+def test_created_summariser_handles_empty_meeting_without_model() -> None:
+    """Return an empty summary for a meeting without segments."""
+    summary = create_summariser().summarise([])
+
+    assert summary.text == ""

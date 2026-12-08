@@ -3,6 +3,7 @@
 Exports:
 create_indexer -- return an indexer that uses the configured models
 create_chat -- return a chat that uses the configured models
+create_summariser -- return a summariser that uses the configured model
 """
 
 from meeting_notes.chunker import Chunker
@@ -17,7 +18,9 @@ from meeting_notes.settings import (
     EMBEDDING_MODEL,
     LANGUAGE_MODEL,
     PASSAGE_COUNT,
+    SUMMARY_SECTION_WORDS,
 )
+from meeting_notes.summariser import MeetingSummariser
 from meeting_notes.vector_store import VectorStore
 
 
@@ -48,3 +51,15 @@ def create_chat(
     return MeetingChat(
         retriever, OllamaLanguageModel(LANGUAGE_MODEL), passage_count,
         ANSWER_LANGUAGE)
+
+
+def create_summariser() -> MeetingSummariser:
+    """Return a summariser that uses the configured model and language.
+
+    Sections do not overlap, so that nothing is noted twice.
+    """
+    return MeetingSummariser(
+        OllamaLanguageModel(LANGUAGE_MODEL),
+        Chunker(max_words=SUMMARY_SECTION_WORDS, overlap_cues=0),
+        ANSWER_LANGUAGE,
+    )

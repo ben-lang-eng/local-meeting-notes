@@ -17,6 +17,9 @@ language_model -- generating text with a language model
 timecode -- showing a time within a meeting as text
 answer -- the records for an answer and its sources
 meeting_chat -- answering questions from the transcript
+model_reply -- reading the JSON replies of the language model
+meeting_summary -- the records for the summary of a meeting
+summariser -- summarising a meeting from its transcript
 settings -- the settings of the prototype in one place
 pipeline -- putting the parts together with the settings
 """
