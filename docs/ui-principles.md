@@ -14,16 +14,16 @@ the right.
 
 | Heuristic | How the page applies it |
 |---|---|
-| 1. Visibility of system status | A status bar says what is happening and how long it usually takes: "Die Antwort wird erstellt. Das dauert etwa 15 bis 40 Sekunden." A running summary shows the minutes since it started. Buttons are disabled while their action runs. |
+| 1. Visibility of system status | A status bar says what is happening and how long it usually takes: "Die Antwort wird erstellt. Das dauert etwa 15 bis 40 Sekunden." A running summary or transcription shows the minutes since it started. Buttons are disabled while their action runs. |
 | 2. Match between the system and the real world | Words from the office, not from the technology: "Sitzung", "Transkript", "Entscheidungen", "Pendenzen". Times are shown as in a recording. Nothing mentions models, vectors or chunks. |
-| 3. User control and freedom | A summary runs in the background, so the user can go on asking questions or change the meeting. A summary can be created again. |
+| 3. User control and freedom | A summary and the transcription of a recording run in the background, so the user can go on asking questions or change the meeting. A summary can be created again. |
 | 4. Consistency and standards | Every action is a button of the same style in the same blue, every passage of the transcript opens in the same way, and every passage has the same "Im Transkript anzeigen" button. |
-| 5. Error prevention | The file dialog offers only `.vtt` files. A transcript without speech is refused and creates no empty meeting. An empty question is not sent. |
+| 5. Error prevention | The file dialog offers only transcripts (`.vtt`) and audio files. A transcript or recording without speech is refused and creates no empty meeting. An empty question is not sent. |
 | 6. Recognition rather than recall | Answers name their sources, which open in place, so the user does not have to search the transcript. Imported meetings are listed with their import time. The question field shows an example. |
 | 7. Flexibility and efficiency of use | A question is sent with the Enter key. Links at the top of a meeting jump to its three parts. |
 | 8. Aesthetic and minimalist design | One screen, three parts per meeting, no decoration. Sources and consulted passages are closed until opened. |
-| 9. Help users recognise, diagnose and recover from errors | Errors are in German, start with "Fehler:", say what is wrong and what to do: "Dieser Dateityp wird nicht unterstützt. Bitte wählen Sie eine WebVTT-Datei (.vtt)." |
-| 10. Help and documentation | The start screen explains the three steps. Each form has a hint below its field. |
+| 9. Help users recognise, diagnose and recover from errors | Errors are in German, start with "Fehler:", say what is wrong and what to do: "Dieser Dateityp wird nicht unterstützt. Bitte wählen Sie ein Transkript (.vtt) oder eine Tonaufnahme (zum Beispiel .mp3, .m4a oder .wav)." |
+| 10. Help and documentation | The start screen explains the three steps. Each form has a hint below its field. The import hint says that a recording is turned into text on this device and how long that takes. |
 
 ## Norman's design principles
 
@@ -49,6 +49,10 @@ Two decisions follow from what was measured (see
   action items was unreliable in testing. The page therefore shows a notice
   above every summary that it may be incomplete or wrongly assigned, and
   each entry has a button that shows its place in the transcript.
+- **A transcript from a recording says what it is.** Transcription makes
+  mistakes, more so with Swiss German, and does not recognise who is
+  speaking. The page says so above every such transcript, and shows no
+  speaker label where none is known.
 
 ## WCAG 2.2 level AA
 
@@ -80,7 +84,12 @@ Two decisions follow from what was measured (see
 - **Error texts are matched by wording.** The page translates the
   application's English error messages by looking for key words. Error
   codes from the application would be more robust.
-- **The summary cannot be cancelled** once started.
+- **The summary and a transcription cannot be cancelled** once started.
+- **A running transcription is not shown again after the page is
+  reloaded.** The transcription continues, and the meeting is in the list
+  the next time the page is loaded after it is done, but an error would
+  not be seen.
+- **Transcription shows the minutes passed, not how much is left.**
 - **No dark colour scheme.**
 - **English and German are mixed in one place:** the file field shows the
   browser's own "Choose File" button, which follows the browser language.
