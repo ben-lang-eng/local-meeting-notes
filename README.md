@@ -6,10 +6,11 @@ transcripts can be imported. All processing, including the AI models, runs on
 the laptop: no meeting content is sent to a cloud service.
 
 **Status:** concept with a working prototype. The prototype imports a
-transcript or transcribes an audio file, answers questions about it with
-cited passages, and writes a summary, in a web page or from the command line.
-Recording a meeting is not built, and a transcribed recording does not say
-who is speaking. What works well and what does not is recorded in
+transcript, transcribes an audio file or records the microphone, answers
+questions about it with cited passages, and writes a summary, in a web page
+or from the command line. The sound of the computer, such as the other
+participants of a video call, is not recorded, and a transcribed recording
+does not say who is speaking. What works well and what does not is recorded in
 [docs/measurements.md](docs/measurements.md).
 
 ## Scope
@@ -74,6 +75,13 @@ ignores.
 The page imports a transcript (`.vtt`) or an audio file (for example `.mp3`,
 `.m4a` or `.wav`, up to 500 MB). An audio file is transcribed in the
 background and deleted afterwards; only its text is kept.
+
+The page can also record a meeting with the microphone of the device and
+transcribe it when the recording is ended. The browser asks for permission
+to use the microphone the first time. Only the microphone is recorded: voices
+from a video call are captured only if they are heard through the speakers.
+Recording the sound of the computer itself is part of the later stages in
+[docs/implementation-plan.md](docs/implementation-plan.md).
 
 Transcription needs a speech model, which is downloaded once. This is the
 only step that fetches a model outside Ollama. Afterwards the page and the
@@ -265,6 +273,9 @@ processor, so nothing has to be set for the graphics card.
 
     Then open http://127.0.0.1:8000 and import
     `data\samples\kundenportal-meeting.vtt` or one of the test clips.
+    To try recording, choose "Aufnahme starten", allow the microphone, speak
+    for a short time and choose "Aufnahme beenden". Recording was only
+    tried with a simulated microphone in the VM, which has none.
 
 Both parts were written in the Linux VM and have not yet been run on
 Windows.

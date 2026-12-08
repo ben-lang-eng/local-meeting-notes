@@ -14,11 +14,11 @@ the right.
 
 | Heuristic | How the page applies it |
 |---|---|
-| 1. Visibility of system status | A status bar says what is happening and how long it usually takes: "Die Antwort wird erstellt. Das dauert etwa 15 bis 40 Sekunden." A running summary or transcription shows the minutes since it started. Buttons are disabled while their action runs. |
+| 1. Visibility of system status | A status bar says what is happening and how long it usually takes: "Die Antwort wird erstellt. Das dauert etwa 15 bis 40 Sekunden." A running summary or transcription shows the minutes since it started. A running recording is marked with "Aufnahme läuft" and its time, and the status bar says that the microphone is on. Buttons are disabled while their action runs. |
 | 2. Match between the system and the real world | Words from the office, not from the technology: "Sitzung", "Transkript", "Entscheidungen", "Pendenzen". Times are shown as in a recording. Nothing mentions models, vectors or chunks. |
-| 3. User control and freedom | A summary and the transcription of a recording run in the background, so the user can go on asking questions or change the meeting. A summary can be created again. |
+| 3. User control and freedom | A summary and the transcription of a recording run in the background, so the user can go on asking questions or change the meeting. A summary can be created again. A recording can be discarded, and then nothing is stored. The browser asks before the page is left while a recording runs. |
 | 4. Consistency and standards | Every action is a button of the same style in the same blue, every passage of the transcript opens in the same way, and every passage has the same "Im Transkript anzeigen" button. |
-| 5. Error prevention | The file dialog offers only transcripts (`.vtt`) and audio files. A transcript or recording without speech is refused and creates no empty meeting. An empty question is not sent. |
+| 5. Error prevention | The file dialog offers only transcripts (`.vtt`) and audio files. A transcript or recording without speech is refused and creates no empty meeting. An empty question is not sent. While a recording runs, nothing can be imported, and while an import runs, nothing can be recorded. |
 | 6. Recognition rather than recall | Answers name their sources, which open in place, so the user does not have to search the transcript. Imported meetings are listed with their import time. The question field shows an example. |
 | 7. Flexibility and efficiency of use | A question is sent with the Enter key. Links at the top of a meeting jump to its three parts. |
 | 8. Aesthetic and minimalist design | One screen, three parts per meeting, no decoration. Sources and consulted passages are closed until opened. |
@@ -53,6 +53,10 @@ Two decisions follow from what was measured (see
   mistakes, more so with Swiss German, and does not recognise who is
   speaking. The page says so above every such transcript, and shows no
   speaker label where none is known.
+- **Recording says what it captures.** The hint at the record button says
+  that only the microphone is recorded, and asks the user to inform
+  everyone present first. The microphone is released as soon as the
+  recording ends.
 
 ## WCAG 2.2 level AA
 
@@ -90,6 +94,13 @@ Two decisions follow from what was measured (see
   the next time the page is loaded after it is done, but an error would
   not be seen.
 - **Transcription shows the minutes passed, not how much is left.**
+- **Recording was not tried with a real microphone.** The development VM
+  has none. It was tried with a simulated one, and the missing-microphone
+  message with none.
+- **A recording is held in the browser until it is ended.** If the
+  browser is closed before that, it is lost. A recording cannot be paused.
+- **No consent step.** The page reminds the user to inform those present,
+  and does not ask for confirmation.
 - **No dark colour scheme.**
 - **English and German are mixed in one place:** the file field shows the
   browser's own "Choose File" button, which follows the browser language.
