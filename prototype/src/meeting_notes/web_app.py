@@ -9,6 +9,8 @@ Services -- the factories the application gets its parts from
 create_app -- return the web application
 """
 
+import itertools
+import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,14 +22,20 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from meeting_notes import pipeline
+from meeting_notes.background_jobs import BackgroundJobs
 from meeting_notes.embedder import EmbeddingError
-from meeting_notes.importer import EmptyTranscriptError, import_transcript
+from meeting_notes.importer import (
+    EmptyTranscriptError,
+    import_recording,
+    import_transcript,
+)
 from meeting_notes.indexer import MeetingIndexer
 from meeting_notes.language_model import LanguageModelError
+from meeting_notes.meeting import Meeting
 from meeting_notes.meeting_chat import MeetingChat
 from meeting_notes.segment import Segment
 from meeting_notes.summariser import MeetingSummariser
-from meeting_notes.summary_jobs import SummaryJobs
+from meeting_notes.transcriber import Transcriber
 from meeting_notes.transcript_parser import TranscriptFormatError
 from meeting_notes.transcript_store import (
     MeetingNotFoundError,
@@ -37,11 +45,16 @@ from meeting_notes.vector_store import VectorStore
 from meeting_notes.web_views import (
     answer_view,
     meeting_view,
+    recording_job_view,
     segment_view,
     summary_job_view,
 )
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+MAX_AUDIO_BYTES = 500 * 1024 * 1024
+AUDIO_FILE_ENDINGS = (
+    ".flac", ".m4a", ".mp3", ".mp4", ".ogg", ".opus", ".wav", ".webm")
+COPY_CHUNK_BYTES = 1024 * 1024
 STATIC_FOLDER = Path(__file__).resolve().parent / "static"
 
 
@@ -56,6 +69,7 @@ class Services:
     create_indexer -- return an indexer for a vector store
     create_chat -- return a chat for a vector store
     create_summariser -- return a summariser
+    create_transcriber -- return a transcriber
     """
 
     create_indexer: Callable[[VectorStore], MeetingIndexer] = (
@@ -63,6 +77,8 @@ class Services:
     create_chat: Callable[[VectorStore], MeetingChat] = pipeline.create_chat
     create_summariser: Callable[[], MeetingSummariser] = (
         pipeline.create_summariser)
+    create_transcriber: Callable[[], Transcriber] = (
+        pipeline.create_transcriber)
 
 
 class QuestionRequest(BaseModel):
@@ -94,8 +110,11 @@ def create_app(
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
     )
-    summary_jobs = SummaryJobs()
+    summary_jobs = BackgroundJobs()
+    recording_jobs = BackgroundJobs()
+    recording_numbers = itertools.count(1)
     app.state.summary_jobs = summary_jobs
+    app.state.recording_jobs = recording_jobs
     app.mount("/static", StaticFiles(directory=STATIC_FOLDER), name="static")
 
     @app.get("/", include_in_schema=False)
@@ -165,6 +184,87 @@ def create_app(
             except EmbeddingError as error:
                 raise HTTPException(503, str(error)) from error
         return {**meeting_view(meeting), "segment_count": len(segments)}
+
+    def transcribe_and_store(audio_path: Path) -> Meeting:
+        """Make a meeting from an uploaded recording, then delete it.
+
+        Arguments:
+        audio_path -- the uploaded recording, in a folder of its own
+
+        This runs in the background. The recording is deleted when the
+        work ends, whether it succeeded or not, so that no audio stays
+        on disk. If the embedding model is not available, the meeting
+        is stored anyway and prepared when the first question is asked.
+
+        Raise the errors of transcription and of an empty recording.
+        """
+        try:
+            with TranscriptStore(database_path) as store:
+                meeting_id = import_recording(
+                    audio_path, services.create_transcriber(), store)
+                segments = store.get_segments(meeting_id)
+                meeting = store.list_meetings()[-1]
+            with VectorStore(database_path) as vector_store:
+                try:
+                    services.create_indexer(vector_store).index(
+                        meeting_id, segments)
+                except EmbeddingError:
+                    pass
+            return meeting
+        finally:
+            shutil.rmtree(audio_path.parent, ignore_errors=True)
+
+    @app.post("/api/recordings", status_code=202)
+    def upload_recording(file: UploadFile) -> dict[str, object]:
+        """Accept a recording and transcribe it in the background.
+
+        Arguments:
+        file -- the uploaded audio file
+
+        Answer with the number and state of the transcription. Answer
+        with status 400 if the file type is not supported, and 413 if
+        the file is too large.
+        """
+        file_name = Path(file.filename or "").name
+        if Path(file_name).suffix.lower() not in AUDIO_FILE_ENDINGS:
+            raise HTTPException(
+                400, f"Audio files of type '{Path(file_name).suffix}'"
+                " are not supported.")
+
+        # The recording is copied in pieces, so that a long one does
+        # not have to fit into memory.
+        folder = Path(tempfile.mkdtemp(prefix="meeting-notes-"))
+        audio_path = folder / file_name
+        copied = 0
+        with audio_path.open("wb") as target:
+            while chunk := file.file.read(COPY_CHUNK_BYTES):
+                copied += len(chunk)
+                if copied > MAX_AUDIO_BYTES:
+                    break
+                target.write(chunk)
+        if copied > MAX_AUDIO_BYTES:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise HTTPException(
+                413, "The recording is larger than 500 MB.")
+
+        job_id = next(recording_numbers)
+        recording_jobs.start(job_id, lambda: transcribe_and_store(audio_path))
+        return recording_job_view(job_id, recording_jobs.get(job_id))
+
+    @app.get("/api/recordings/{job_id}")
+    def get_recording(job_id: int) -> dict[str, object]:
+        """Return the state of a transcription.
+
+        Arguments:
+        job_id -- number given when the recording was uploaded
+
+        Answer with status 404 if there is no such transcription.
+        """
+        job = recording_jobs.get(job_id)
+        if job is None:
+            raise HTTPException(
+                404, f"There is no transcription with number {job_id}.")
+        return recording_job_view(job_id, job)
 
     @app.get("/api/meetings/{meeting_id}/segments")
     def list_segments(meeting_id: int) -> list[dict[str, object]]:

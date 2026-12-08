@@ -9,14 +9,15 @@ meeting_view -- return a meeting as data for the page
 segment_view -- return a transcript segment as data for the page
 answer_view -- return an answer with its sources as data for the page
 summary_job_view -- return the state of a summary as data for the page
+recording_job_view -- return the state of a transcription as data
 """
 
 from meeting_notes.answer import Answer, Citation
+from meeting_notes.background_jobs import Job
 from meeting_notes.chunk import Chunk
 from meeting_notes.meeting import Meeting
 from meeting_notes.meeting_summary import MeetingSummary
 from meeting_notes.segment import Segment
-from meeting_notes.summary_jobs import SummaryJob
 from meeting_notes.timecode import format_timecode
 
 
@@ -119,7 +120,7 @@ def _summary_view(summary: MeetingSummary) -> dict[str, object]:
     }
 
 
-def summary_job_view(job: SummaryJob | None) -> dict[str, object]:
+def summary_job_view(job: Job | None) -> dict[str, object]:
     """Return the state of a summary as data for the page.
 
     Arguments:
@@ -132,6 +133,25 @@ def summary_job_view(job: SummaryJob | None) -> dict[str, object]:
     return {
         "status": job.status,
         "summary": (
-            _summary_view(job.summary) if job.summary is not None else None),
+            _summary_view(job.result) if job.result is not None else None),
+        "error": job.error,
+    }
+
+
+def recording_job_view(job_id: int, job: Job) -> dict[str, object]:
+    """Return the state of a transcription as data for the page.
+
+    Arguments:
+    job_id -- number of the transcription
+    job -- the state of the transcription
+
+    The status is "running", "done" or "failed". The meeting is given
+    once the status is "done".
+    """
+    return {
+        "id": job_id,
+        "status": job.status,
+        "meeting": (
+            meeting_view(job.result) if job.result is not None else None),
         "error": job.error,
     }

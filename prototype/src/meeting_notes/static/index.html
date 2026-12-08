@@ -29,14 +29,18 @@
       <h2 id="meetings-heading">Sitzungen</h2>
 
       <form id="upload-form" class="upload-form">
-        <label for="upload-file">Transkript importieren</label>
-        <input id="upload-file" name="file" type="file" accept=".vtt"
+        <label for="upload-file">Transkript oder Aufnahme importieren</label>
+        <input id="upload-file" name="file" type="file"
+               accept=".vtt,.wav,.mp3,.m4a,.flac,.ogg,.opus,.mp4,.webm"
                aria-describedby="upload-hint" required>
         <p id="upload-hint" class="hint">
-          WebVTT-Datei (.vtt), zum Beispiel aus Microsoft Teams.
-          Höchstens 5 MB.
+          Transkript als WebVTT-Datei (.vtt), zum Beispiel aus Microsoft
+          Teams, oder eine Tonaufnahme (zum Beispiel .mp3, .m4a, .wav).
+          Eine Aufnahme wird auf diesem Gerät in Text umgewandelt. Das
+          dauert etwa so lange wie die Aufnahme selbst.
         </p>
         <button id="upload-button" type="submit">Importieren</button>
+        <p id="recording-progress" class="progress" hidden></p>
       </form>
 
       <p id="no-meetings" class="hint">
@@ -49,7 +53,7 @@
       <section id="welcome">
         <h2>So funktioniert es</h2>
         <ol>
-          <li>Links ein Transkript importieren.</li>
+          <li>Links ein Transkript oder eine Aufnahme importieren.</li>
           <li>Eine Sitzung auswählen.</li>
           <li>Fragen stellen oder eine Zusammenfassung erstellen.</li>
         </ol>
@@ -96,6 +100,11 @@
 
         <section id="transcript" aria-labelledby="transcript-heading">
           <h3 id="transcript-heading">Transkript</h3>
+          <p id="no-speakers" class="hint" hidden>
+            Dieses Transkript stammt aus einer Tonaufnahme. Wer spricht,
+            wird dabei nicht erkannt, und einzelne Wörter können falsch
+            sein, besonders bei Mundart.
+          </p>
           <ol id="transcript-list" class="transcript"></ol>
         </section>
       </div>

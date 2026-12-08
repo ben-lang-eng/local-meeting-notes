@@ -1,4 +1,4 @@
-"""Tests for import_transcript, ordered by the ZOMBIES checklist."""
+"""Tests for the import functions, ordered by the ZOMBIES checklist."""
 
 from collections.abc import Iterator
 from datetime import datetime, timezone
@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from meeting_notes.importer import EmptyTranscriptError, import_transcript
+from fake_transcriber import FakeTranscriber
+from meeting_notes.importer import (
+    EmptyTranscriptError,
+    import_recording,
+    import_transcript,
+)
+from meeting_notes.segment import Segment
+from meeting_notes.transcriber import TranscriptionError
 from meeting_notes.transcript_parser import TranscriptFormatError
 from meeting_notes.transcript_store import TranscriptStore
 
@@ -21,6 +28,11 @@ ONE_CUE = (
     "00:00:01.000 --> 00:00:02.000\n"
     "<v Anna Widmer>Grüezi.</v>\n"
 )
+SPOKEN = [
+    Segment(1, None, 0.0, 2.5, "Guten Morgen zusammen."),
+    Segment(2, None, 2.5, 6.0, "Wir beginnen mit dem Budget."),
+]
+RECORDING = Path("Wochensitzung.mp3")
 
 
 @pytest.fixture
@@ -171,5 +183,65 @@ def test_import_file_with_invalid_cue_stores_nothing(
 
     with pytest.raises(TranscriptFormatError, match="Cue 2"):
         import_transcript(path, store)
+
+    assert store.list_meetings() == []
+
+
+# Recordings
+
+def test_import_recording_without_speech_stores_nothing(
+        store: TranscriptStore) -> None:
+    """Refuse a recording in which no speech was recognised."""
+    transcriber = FakeTranscriber(segments=[])
+
+    with pytest.raises(EmptyTranscriptError, match="no speech"):
+        import_recording(RECORDING, transcriber, store)
+
+    assert store.list_meetings() == []
+
+
+def test_import_recording_stores_the_spoken_segments(
+        store: TranscriptStore) -> None:
+    """Store what the transcriber heard, in spoken order."""
+    transcriber = FakeTranscriber(SPOKEN)
+
+    meeting_id = import_recording(RECORDING, transcriber, store)
+
+    assert store.get_segments(meeting_id) == SPOKEN
+
+
+def test_import_recording_names_the_meeting_after_the_file(
+        store: TranscriptStore) -> None:
+    """Take title and source file from the name of the recording."""
+    transcriber = FakeTranscriber(SPOKEN)
+
+    import_recording(
+        Path("uploads") / "Wochensitzung.mp3", transcriber, store,
+        IMPORTED_AT)
+
+    meeting = store.list_meetings()[0]
+    assert meeting.title == "Wochensitzung"
+    assert meeting.source_file == "Wochensitzung.mp3"
+    assert meeting.imported_at == IMPORTED_AT
+
+
+def test_import_recording_transcribes_the_given_file(
+        store: TranscriptStore) -> None:
+    """Hand the recording to the transcriber exactly once."""
+    transcriber = FakeTranscriber(SPOKEN)
+
+    import_recording(RECORDING, transcriber, store)
+
+    assert transcriber.calls == [RECORDING]
+
+
+def test_import_recording_that_cannot_be_transcribed_stores_nothing(
+        store: TranscriptStore) -> None:
+    """Pass the error of the transcriber on and store no meeting."""
+    transcriber = FakeTranscriber(
+        error=TranscriptionError("The audio could not be transcribed."))
+
+    with pytest.raises(TranscriptionError):
+        import_recording(RECORDING, transcriber, store)
 
     assert store.list_meetings() == []

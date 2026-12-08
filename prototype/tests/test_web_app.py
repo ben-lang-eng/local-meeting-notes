@@ -8,11 +8,15 @@ from fastapi.testclient import TestClient
 
 from fake_embedder import FakeEmbedder
 from fake_language_model import FakeLanguageModel
+from fake_transcriber import FakeTranscriber
+from meeting_notes import web_app
 from meeting_notes.chunker import Chunker
 from meeting_notes.indexer import MeetingIndexer
 from meeting_notes.meeting_chat import MeetingChat
 from meeting_notes.retriever import Retriever
+from meeting_notes.segment import Segment
 from meeting_notes.summariser import MeetingSummariser
+from meeting_notes.transcriber import Transcriber, TranscriptionError
 from meeting_notes.vector_store import VectorStore
 from meeting_notes.web_app import MAX_UPLOAD_BYTES, Services, create_app
 
@@ -29,6 +33,10 @@ SMALL_TRANSCRIPT = (
     "00:00:05.000 --> 00:00:07.000\n"
     "<v Sandra Keller>Ist notiert.</v>\n"
 )
+SPOKEN = [
+    Segment(1, None, 0.0, 2.5, "Guten Morgen zusammen."),
+    Segment(2, None, 2.5, 6.0, "Wir beginnen mit dem Budget."),
+]
 ANSWER_REPLY = json.dumps(
     {"found": True, "answer": "Am 9. Februar.", "sources": [1]})
 NOTES_REPLY = json.dumps({
@@ -43,7 +51,8 @@ def make_client(
         tmp_path: Path,
         chat_model: FakeLanguageModel | None = None,
         summary_model: FakeLanguageModel | None = None,
-        embedder: FakeEmbedder | None = None) -> TestClient:
+        embedder: FakeEmbedder | None = None,
+        transcriber: FakeTranscriber | None = None) -> TestClient:
     """Return a client for an application that uses stand-in models.
 
     Arguments:
@@ -54,10 +63,13 @@ def make_client(
         that returns NOTES_REPLY once)
     embedder -- embedder for indexing and questions (default: one
         that gives every text the same vector)
+    transcriber -- transcriber for recordings (default: one that
+        hears the two segments of SPOKEN)
     """
     chat_model = chat_model or FakeLanguageModel(ANSWER_REPLY)
     summary_model = summary_model or FakeLanguageModel(NOTES_REPLY)
     embedder = embedder or FakeEmbedder()
+    transcriber = transcriber or FakeTranscriber(SPOKEN)
 
     def create_indexer(vector_store: VectorStore) -> MeetingIndexer:
         """Return an indexer that uses the stand-in embedder.
@@ -80,7 +92,12 @@ def make_client(
         chunker = Chunker(max_words=1000, overlap_cues=0)
         return MeetingSummariser(summary_model, chunker)
 
-    services = Services(create_indexer, create_chat, create_summariser)
+    def create_transcriber() -> Transcriber:
+        """Return the stand-in transcriber."""
+        return transcriber
+
+    services = Services(
+        create_indexer, create_chat, create_summariser, create_transcriber)
     return TestClient(create_app(tmp_path / "meetings.sqlite", services))
 
 
@@ -97,6 +114,21 @@ def upload(
     response = client.post(
         "/api/meetings", files={"file": (file_name, content)})
     return response.json()["id"]
+
+
+def upload_recording(
+        client: TestClient, file_name: str = "Wochensitzung.mp3") -> int:
+    """Upload a recording, wait for it and return its job number.
+
+    Arguments:
+    client -- the client to upload with
+    file_name -- name of the file (default "Wochensitzung.mp3")
+    """
+    response = client.post(
+        "/api/recordings", files={"file": (file_name, b"audio")})
+    job_id = response.json()["id"]
+    client.app.state.recording_jobs.wait(job_id)
+    return job_id
 
 
 # Page
@@ -392,6 +424,202 @@ def test_failed_summary_reports_the_reason(tmp_path: Path) -> None:
     assert state["status"] == "failed"
     assert state["summary"] is None
     assert "no reply" in state["error"]
+
+
+# Recordings
+
+def test_uploaded_recording_is_accepted_for_transcription(
+        tmp_path: Path) -> None:
+    """Answer at once with the number of the transcription."""
+    client = make_client(tmp_path)
+
+    response = client.post(
+        "/api/recordings", files={"file": ("Wochensitzung.mp3", b"audio")})
+
+    assert response.status_code == 202
+    assert response.json()["id"] == 1
+    assert response.json()["status"] in ("running", "done")
+
+
+def test_recording_becomes_a_meeting_in_the_background(
+        tmp_path: Path) -> None:
+    """Report the new meeting once the transcription is done."""
+    client = make_client(tmp_path)
+
+    job_id = upload_recording(client)
+
+    state = client.get(f"/api/recordings/{job_id}").json()
+    assert state["status"] == "done"
+    assert state["error"] is None
+    assert state["meeting"]["title"] == "Wochensitzung"
+    assert state["meeting"]["source_file"] == "Wochensitzung.mp3"
+    assert client.get("/api/meetings").json() == [state["meeting"]]
+
+
+def test_transcript_of_a_recording_names_no_speakers(tmp_path: Path) -> None:
+    """Return the spoken text in order, without speaker names."""
+    client = make_client(tmp_path)
+    job_id = upload_recording(client)
+    meeting_id = client.get(
+        f"/api/recordings/{job_id}").json()["meeting"]["id"]
+
+    segments = client.get(f"/api/meetings/{meeting_id}/segments").json()
+
+    assert [s["text"] for s in segments] == [
+        "Guten Morgen zusammen.", "Wir beginnen mit dem Budget."]
+    assert [s["speaker"] for s in segments] == [None, None]
+
+
+def test_question_about_a_recording_is_answered(tmp_path: Path) -> None:
+    """Prepare a transcribed recording for questions."""
+    client = make_client(tmp_path)
+    job_id = upload_recording(client)
+    meeting_id = client.get(
+        f"/api/recordings/{job_id}").json()["meeting"]["id"]
+
+    response = client.post(
+        f"/api/meetings/{meeting_id}/questions",
+        json={"question": "Womit beginnt die Sitzung?"})
+
+    assert response.status_code == 200
+    assert response.json()["found"] is True
+
+
+def test_recording_is_stored_without_the_embedding_model(
+        tmp_path: Path) -> None:
+    """Keep the transcript when the meeting cannot be prepared yet."""
+    client = make_client(tmp_path, embedder=FakeEmbedder(failing=True))
+
+    job_id = upload_recording(client)
+
+    state = client.get(f"/api/recordings/{job_id}").json()
+    assert state["status"] == "done"
+    assert len(client.get("/api/meetings").json()) == 1
+
+
+def test_two_recordings_get_different_numbers(tmp_path: Path) -> None:
+    """Number the transcriptions so that each can be followed."""
+    client = make_client(tmp_path)
+
+    first = upload_recording(client, "Montag.mp3")
+    second = upload_recording(client, "Dienstag.wav")
+
+    assert first != second
+    titles = [m["title"] for m in client.get("/api/meetings").json()]
+    assert titles == ["Montag", "Dienstag"]
+
+
+def test_uploaded_recording_is_deleted_after_transcription(
+        tmp_path: Path) -> None:
+    """Leave no audio on disk once the recording was transcribed."""
+    transcriber = FakeTranscriber(SPOKEN)
+    client = make_client(tmp_path, transcriber=transcriber)
+
+    upload_recording(client)
+
+    assert transcriber.calls[0].name == "Wochensitzung.mp3"
+    assert not transcriber.calls[0].parent.exists()
+
+
+def test_uploaded_recording_is_deleted_after_failed_transcription(
+        tmp_path: Path) -> None:
+    """Leave no audio on disk when the transcription failed."""
+    transcriber = FakeTranscriber(
+        error=TranscriptionError("The audio could not be transcribed."))
+    client = make_client(tmp_path, transcriber=transcriber)
+
+    upload_recording(client)
+
+    assert not transcriber.calls[0].parent.exists()
+
+
+@pytest.mark.parametrize(
+    ("transcriber", "reason"),
+    [
+        (FakeTranscriber(error=TranscriptionError(
+            "The audio could not be transcribed.")), "transcribed"),
+        (FakeTranscriber(segments=[]), "no speech"),
+    ],
+    ids=["unreadable audio", "no speech"],
+)
+def test_failed_transcription_reports_the_reason(
+        tmp_path: Path, transcriber: FakeTranscriber, reason: str) -> None:
+    """Report why a recording did not become a meeting."""
+    client = make_client(tmp_path, transcriber=transcriber)
+
+    job_id = upload_recording(client)
+
+    state = client.get(f"/api/recordings/{job_id}").json()
+    assert state["status"] == "failed"
+    assert state["meeting"] is None
+    assert reason in state["error"]
+    assert client.get("/api/meetings").json() == []
+
+
+@pytest.mark.parametrize(
+    "file_name", ["Notizen.txt", "Wochensitzung.vtt", "Aufnahme"])
+def test_recording_of_unsupported_type_is_refused(
+        tmp_path: Path, file_name: str) -> None:
+    """Refuse a file that is not audio, and transcribe nothing."""
+    transcriber = FakeTranscriber(SPOKEN)
+    client = make_client(tmp_path, transcriber=transcriber)
+
+    response = client.post(
+        "/api/recordings", files={"file": (file_name, b"content")})
+
+    assert response.status_code == 400
+    assert "not supported" in response.json()["detail"]
+    assert transcriber.calls == []
+
+
+def test_recording_with_upper_case_ending_is_accepted(
+        tmp_path: Path) -> None:
+    """Accept an audio file whatever the case of its ending."""
+    client = make_client(tmp_path)
+
+    response = client.post(
+        "/api/recordings", files={"file": ("AUFNAHME.MP3", b"audio")})
+
+    assert response.status_code == 202
+
+
+def test_too_large_recording_is_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Refuse a recording above the size limit."""
+    monkeypatch.setattr(web_app, "MAX_AUDIO_BYTES", 10)
+    transcriber = FakeTranscriber(SPOKEN)
+    client = make_client(tmp_path, transcriber=transcriber)
+
+    response = client.post(
+        "/api/recordings",
+        files={"file": ("Wochensitzung.mp3", b"x" * 11)})
+
+    assert response.status_code == 413
+    assert transcriber.calls == []
+
+
+def test_recording_at_the_size_limit_is_accepted(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Accept a recording that is exactly as large as allowed."""
+    monkeypatch.setattr(web_app, "MAX_AUDIO_BYTES", 10)
+    client = make_client(tmp_path)
+
+    response = client.post(
+        "/api/recordings",
+        files={"file": ("Wochensitzung.mp3", b"x" * 10)})
+
+    assert response.status_code == 202
+
+
+def test_unknown_transcription_is_reported_as_not_found(
+        tmp_path: Path) -> None:
+    """Answer with status 404 for an unknown transcription."""
+    client = make_client(tmp_path)
+
+    response = client.get("/api/recordings/99")
+
+    assert response.status_code == 404
+    assert "99" in response.json()["detail"]
 
 
 # Unknown meeting

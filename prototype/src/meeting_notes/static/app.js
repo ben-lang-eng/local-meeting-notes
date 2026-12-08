@@ -7,11 +7,23 @@
  */
 
 const SUMMARY_POLL_MILLISECONDS = 3000;
+const RECORDING_POLL_MILLISECONDS = 3000;
+const TRANSCRIPT_ENDING = ".vtt";
 
 /** German messages for the errors the application reports. */
 const ERROR_MESSAGES = [
-  [/not supported/, "Dieser Dateityp wird nicht unterstützt. "
-    + "Bitte wählen Sie eine WebVTT-Datei (.vtt)."],
+  [/not supported/, "Dieser Dateityp wird nicht unterstützt. Bitte "
+    + "wählen Sie ein Transkript (.vtt) oder eine Tonaufnahme "
+    + "(zum Beispiel .mp3, .m4a oder .wav)."],
+  [/recording contains no speech/, "In der Aufnahme wurde keine "
+    + "Sprache erkannt. Bitte prüfen Sie, ob Sie die richtige Datei "
+    + "gewählt haben."],
+  [/could not be transcribed/, "Die Aufnahme konnte nicht gelesen "
+    + "werden. Bitte prüfen Sie, ob die Datei eine gültige "
+    + "Tonaufnahme ist."],
+  [/could not be loaded/, "Das Modell für die Umwandlung von Sprache "
+    + "in Text ist auf diesem Gerät nicht installiert."],
+  [/larger than 500 MB/, "Die Aufnahme ist grösser als 500 MB."],
   [/file is empty/, "Die Datei ist leer. Bitte wählen Sie eine andere."],
   [/no speech/, "Das Transkript enthält keinen gesprochenen Text. "
     + "Bitte prüfen Sie, ob Sie die richtige Datei gewählt haben."],
@@ -32,6 +44,7 @@ const elements = {
   uploadForm: document.getElementById("upload-form"),
   uploadFile: document.getElementById("upload-file"),
   uploadButton: document.getElementById("upload-button"),
+  recordingProgress: document.getElementById("recording-progress"),
   noMeetings: document.getElementById("no-meetings"),
   meetingList: document.getElementById("meeting-list"),
   welcome: document.getElementById("welcome"),
@@ -45,6 +58,7 @@ const elements = {
   summaryProgress: document.getElementById("summary-progress"),
   summaryResult: document.getElementById("summary-result"),
   transcriptList: document.getElementById("transcript-list"),
+  noSpeakers: document.getElementById("no-speakers"),
 };
 
 const state = {
@@ -200,15 +214,19 @@ async function selectMeeting(meetingId) {
  */
 function renderTranscript(segments) {
   elements.transcriptList.replaceChildren();
+  // A transcript made from a recording names no speakers. A note says
+  // so once, in place of "unknown" in front of every line.
+  elements.noSpeakers.hidden = segments.some((segment) => segment.speaker);
   for (const segment of segments) {
     const item = document.createElement("li");
     item.id = `cue-${segment.cue}`;
     item.tabIndex = -1;
-    item.append(
-      createElement("span", segment.start, "cue-time"),
-      createElement("span", `${segment.speaker ?? "Unbekannt"}: `,
-        "cue-speaker"),
-      createElement("span", segment.text));
+    item.append(createElement("span", segment.start, "cue-time"));
+    if (segment.speaker) {
+      item.append(
+        createElement("span", `${segment.speaker}: `, "cue-speaker"));
+    }
+    item.append(createElement("span", segment.text));
     elements.transcriptList.append(item);
   }
 }
@@ -320,8 +338,63 @@ async function askQuestion(event) {
   }
 }
 
-/** Upload the chosen file and show the new meeting. */
-async function uploadTranscript(event) {
+/**
+ * Wait for a number of milliseconds.
+ *
+ * @param {number} milliseconds - how long to wait
+ * @returns {Promise<void>} a promise that is fulfilled afterwards
+ */
+function pause(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/**
+ * Upload a transcript file and return the new meeting.
+ *
+ * @param {FormData} content - the form content with the file
+ * @returns {Promise<object>} the imported meeting
+ */
+async function importTranscript(content) {
+  showStatus("Das Transkript wird importiert und für Fragen "
+    + "vorbereitet. Das dauert etwa 10 bis 30 Sekunden.");
+  return request("/api/meetings", { method: "POST", body: content });
+}
+
+/**
+ * Upload a recording, wait for its transcription and return the meeting.
+ *
+ * @param {FormData} content - the form content with the file
+ * @returns {Promise<object>} the meeting made from the recording
+ * @throws {Error} with a German message if the transcription fails
+ */
+async function importRecording(content) {
+  showStatus("Die Aufnahme wird hochgeladen.");
+  let job = await request(
+    "/api/recordings", { method: "POST", body: content });
+  showStatus("Die Aufnahme wird in Text umgewandelt. Sie können in "
+    + "dieser Zeit mit anderen Sitzungen weiterarbeiten.");
+
+  const started = Date.now();
+  elements.recordingProgress.hidden = false;
+  try {
+    while (job.status === "running") {
+      const minutes = Math.floor((Date.now() - started) / 60000);
+      elements.recordingProgress.textContent =
+        `Umwandlung läuft … (seit ${minutes} Min.)`;
+      await pause(RECORDING_POLL_MILLISECONDS);
+      job = await request(`/api/recordings/${job.id}`);
+    }
+  } finally {
+    elements.recordingProgress.hidden = true;
+  }
+  if (job.status === "failed") {
+    throw new Error(translateError(job.error ?? ""));
+  }
+  return job.meeting;
+}
+
+/** Import the chosen transcript or recording and show the new meeting. */
+async function uploadFile(event) {
   event.preventDefault();
   const file = elements.uploadFile.files[0];
   if (!file) {
@@ -331,14 +404,14 @@ async function uploadTranscript(event) {
   }
 
   showError("");
-  showStatus("Das Transkript wird importiert und für Fragen "
-    + "vorbereitet. Das dauert etwa 10 bis 30 Sekunden.");
   elements.uploadButton.disabled = true;
   const content = new FormData();
   content.append("file", file);
+  const isTranscript = file.name.toLowerCase().endsWith(TRANSCRIPT_ENDING);
   try {
-    const meeting = await request(
-      "/api/meetings", { method: "POST", body: content });
+    const meeting = isTranscript
+      ? await importTranscript(content)
+      : await importRecording(content);
     elements.uploadForm.reset();
     await loadMeetings();
     await selectMeeting(meeting.id);
@@ -474,7 +547,7 @@ async function startSummary() {
   }
 }
 
-elements.uploadForm.addEventListener("submit", uploadTranscript);
+elements.uploadForm.addEventListener("submit", uploadFile);
 elements.questionForm.addEventListener("submit", askQuestion);
 elements.summaryButton.addEventListener("click", startSummary);
 loadMeetings().catch((error) => showError(error.message));

@@ -14,8 +14,10 @@ from meeting_notes.pipeline import (
     create_chat,
     create_indexer,
     create_summariser,
+    create_transcriber,
 )
 from meeting_notes.summariser import MeetingSummariser
+from meeting_notes.transcriber import Transcriber
 from meeting_notes.vector_store import VectorStore
 
 
@@ -67,3 +69,10 @@ def test_created_summariser_handles_empty_meeting_without_model() -> None:
     summary = create_summariser().summarise([])
 
     assert summary.text == ""
+
+
+def test_create_transcriber_returns_a_transcriber() -> None:
+    """Build a transcriber from the settings without loading a model."""
+    transcriber = create_transcriber()
+
+    assert isinstance(transcriber, Transcriber)

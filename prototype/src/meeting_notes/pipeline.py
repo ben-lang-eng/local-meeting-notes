@@ -4,6 +4,7 @@ Exports:
 create_indexer -- return an indexer that uses the configured models
 create_chat -- return a chat that uses the configured models
 create_summariser -- return a summariser that uses the configured model
+create_transcriber -- return a transcriber that uses the configured model
 """
 
 from meeting_notes.chunker import Chunker
@@ -19,8 +20,11 @@ from meeting_notes.settings import (
     LANGUAGE_MODEL,
     PASSAGE_COUNT,
     SUMMARY_SECTION_WORDS,
+    TRANSCRIPTION_LANGUAGE,
+    TRANSCRIPTION_MODEL,
 )
 from meeting_notes.summariser import MeetingSummariser
+from meeting_notes.transcriber import Transcriber, WhisperTranscriber
 from meeting_notes.vector_store import VectorStore
 
 
@@ -63,3 +67,12 @@ def create_summariser() -> MeetingSummariser:
         Chunker(max_words=SUMMARY_SECTION_WORDS, overlap_cues=0),
         ANSWER_LANGUAGE,
     )
+
+
+def create_transcriber() -> Transcriber:
+    """Return a transcriber that uses the configured model and language.
+
+    The model must already be on this machine: the transcriber
+    downloads nothing.
+    """
+    return WhisperTranscriber(TRANSCRIPTION_MODEL, TRANSCRIPTION_LANGUAGE)
