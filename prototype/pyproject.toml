@@ -3,7 +3,11 @@ name = "local-meeting-notes-prototype"
 version = "0.1.0"
 description = "Python prototype: import a transcript, summarise it and chat with it, all locally"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.0",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
+]
 
 [tool.uv]
 # Release-age cutoff: ignore package versions published after this date.
@@ -17,5 +21,6 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.17.0",
     "pytest>=9.2.0",
 ]
