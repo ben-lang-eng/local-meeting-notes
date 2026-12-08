@@ -7,9 +7,9 @@ the laptop: no meeting content is sent to a cloud service.
 
 **Status:** concept with a working prototype. The prototype imports a
 transcript, answers questions about it with cited passages, and writes a
-summary. It runs from the command line; there is no user interface yet, and
-recording and transcription are not built. What works well and what does not
-is recorded in [docs/measurements.md](docs/measurements.md).
+summary, in a web page or from the command line. Recording and transcription
+are not built. What works well and what does not is recorded in
+[docs/measurements.md](docs/measurements.md).
 
 ## Scope
 
@@ -38,8 +38,9 @@ is recorded in [docs/measurements.md](docs/measurements.md).
 ## Running the prototype
 
 The prototype needs Python 3.12 or newer and [Ollama](https://ollama.com)
-with two models. It uses no other packages; pytest is only needed to run the
-tests.
+with two models. The command-line scripts use no other packages. The web page
+needs FastAPI and Uvicorn, which `uv sync --locked` installs from the
+lockfile.
 
 ```bash
 ollama pull granite4.2:3b
@@ -55,8 +56,20 @@ PYTHONPATH=src python scripts/summarise.py ../data/samples/kundenportal-meeting.
 
 The first call takes over a minute while the models load.
 
+To use the web page:
+
+```bash
+uv sync --locked
+PYTHONPATH=src uv run python scripts/serve.py
+```
+
+Then open http://127.0.0.1:8000 in a browser. The server listens on this
+machine only. Meetings are stored in `data/meeting-notes.sqlite`, which git
+ignores.
+
 | Script | Purpose |
 |---|---|
+| `scripts/serve.py` | Start the web page |
 | `scripts/ask.py` | Ask one question about a transcript file |
 | `scripts/summarise.py` | Print overview, decisions and action items of a transcript file |
 | `scripts/evaluate_retrieval.py` | Measure how often the right passage is found for the sample questions |
@@ -78,8 +91,9 @@ the target hardware. The figures that count are measured on Windows itself,
 with Ollama restricted to the processor so that they match an office laptop
 without a graphics card.
 
-Nothing is installed from the Python package index for this: the scripts use
-only Python's standard library.
+Nothing is installed from the Python package index for this: the measurement
+scripts use only Python's standard library. Running the web page on Windows
+would need the packages from the lockfile.
 
 All commands are for PowerShell.
 
