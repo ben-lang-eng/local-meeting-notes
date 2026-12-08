@@ -11,8 +11,7 @@ from meeting_notes.answer import Answer, Citation
 from meeting_notes.chunk import Chunk
 from meeting_notes.language_model import LanguageModelError
 from meeting_notes.meeting_chat import (
-    INSTRUCTIONS,
-    NOT_FOUND_TEXT,
+    NOT_FOUND_TEXTS,
     REPLY_SCHEMA,
     MeetingChat,
 )
@@ -20,6 +19,7 @@ from meeting_notes.retriever import Retriever
 from meeting_notes.vector_store import VectorStore
 
 QUESTION = "Wann ist der Go-live?"
+NOT_FOUND_GERMAN = "Die Sitzung enthält keine Antwort auf diese Frage."
 
 # Three passages whose vectors make the retriever rank them 2, 3, 1
 # for the question vector [1.0, 0.0].
@@ -77,7 +77,7 @@ def test_ask_meeting_without_passages_finds_nothing(
 
     answer = chat.ask(1, QUESTION)
 
-    assert answer == Answer(QUESTION, NOT_FOUND_TEXT, False, (), ())
+    assert answer == Answer(QUESTION, NOT_FOUND_GERMAN, False, (), ())
     assert model.calls == []
 
 
@@ -136,7 +136,8 @@ def test_ask_builds_prompt_from_passages_and_question(
     make_chat(store, model).ask(1, QUESTION)
 
     instructions, prompt, schema = model.calls[0]
-    assert instructions == INSTRUCTIONS
+    assert 'Write "answer" in German' in instructions
+    assert "<passages>" in instructions
     assert schema == REPLY_SCHEMA
     assert prompt == (
         "<passages>\n"
@@ -152,7 +153,7 @@ def test_ask_builds_prompt_from_passages_and_question(
         "\n"
         "Question: Wann ist der Go-live?\n"
         "\n"
-        "Reply in the language of the question."
+        "Reply in German."
     )
 
 
@@ -204,21 +205,21 @@ def test_ask_found_reply_without_text_counts_as_not_found(
     answer = make_chat(store, model).ask(1, QUESTION)
 
     assert answer.found is False
-    assert answer.text == NOT_FOUND_TEXT
+    assert answer.text == NOT_FOUND_GERMAN
     assert answer.citations == ()
 
 
 # Interfaces
 
 def test_ask_not_found_reply_has_no_citations(store: VectorStore) -> None:
-    """Report "not found" in the model's words and cite nothing."""
+    """Report "not found" with the fixed message and cite nothing."""
     model = FakeLanguageModel(
-        make_reply(False, "Das wurde nicht besprochen.", [1, 2]))
+        make_reply(False, "This was not discussed.", [1, 2]))
 
     answer = make_chat(store, model).ask(1, "Wer macht das Marketing?")
 
     assert answer.found is False
-    assert answer.text == "Das wurde nicht besprochen."
+    assert answer.text == NOT_FOUND_GERMAN
     assert answer.citations == ()
     assert answer.sources_confirmed is False
     assert len(answer.consulted) == 3
@@ -234,7 +235,36 @@ def test_ask_surrounding_spaces_of_the_answer_are_removed(
     assert answer.text == "Am 9. Februar."
 
 
+def test_ask_in_english_names_english_and_uses_its_message(
+        store: VectorStore) -> None:
+    """Ask for English answers and report "not found" in English."""
+    model = FakeLanguageModel(make_reply(False, "", []))
+    store.add_chunks(1, CHUNKS)
+    store.add_embeddings(
+        "fake-model", [chunk.text for chunk in CHUNKS], VECTORS)
+    retriever = Retriever(FakeEmbedder({QUESTION: [1.0, 0.0]}), store)
+    chat = MeetingChat(retriever, model, answer_language="English")
+
+    answer = chat.ask(1, QUESTION)
+
+    instructions, prompt, _ = model.calls[0]
+    assert 'Write "answer" in English' in instructions
+    assert prompt.endswith("Reply in English.")
+    assert answer.text == NOT_FOUND_TEXTS["English"]
+
+
 # Exceptions
+
+@pytest.mark.parametrize("answer_language", ["", "german", "Klingon"])
+def test_chat_rejects_unsupported_answer_language(
+        store: VectorStore, answer_language: str) -> None:
+    """Refuse a language for which there is no fixed message."""
+    retriever = Retriever(FakeEmbedder(), store)
+
+    with pytest.raises(ValueError, match="answer_language"):
+        MeetingChat(
+            retriever, FakeLanguageModel(), answer_language=answer_language)
+
 
 @pytest.mark.parametrize("question", ["", "   ", "\n"])
 def test_ask_rejects_blank_question(

@@ -12,6 +12,7 @@ from meeting_notes.language_model import OllamaLanguageModel
 from meeting_notes.meeting_chat import MeetingChat
 from meeting_notes.retriever import Retriever
 from meeting_notes.settings import (
+    ANSWER_LANGUAGE,
     CHUNK_WORDS,
     EMBEDDING_MODEL,
     LANGUAGE_MODEL,
@@ -45,4 +46,5 @@ def create_chat(
     """
     retriever = Retriever(OllamaEmbedder(EMBEDDING_MODEL), vector_store)
     return MeetingChat(
-        retriever, OllamaLanguageModel(LANGUAGE_MODEL), passage_count)
+        retriever, OllamaLanguageModel(LANGUAGE_MODEL), passage_count,
+        ANSWER_LANGUAGE)
