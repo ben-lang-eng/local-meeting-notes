@@ -56,6 +56,7 @@ class OllamaLanguageModel(LanguageModel):
             base_url: str = "http://127.0.0.1:11434",
             temperature: float = 0.2,
             context_tokens: int = 8192,
+            max_reply_tokens: int = 1024,
             timeout_seconds: float = 300.0) -> None:
         """Set the model and how it is called.
 
@@ -66,19 +67,25 @@ class OllamaLanguageModel(LanguageModel):
             predictable (default 0.2)
         context_tokens -- size of the context reserved for prompt and
             reply (default 8192)
+        max_reply_tokens -- length at which a reply is cut off, so
+            that a reply that does not end cannot run for minutes
+            (default 1024)
         timeout_seconds -- longest wait for a reply (default 300)
 
-        Raise ValueError if temperature is negative or context_tokens
-        is below 1.
+        Raise ValueError if temperature is negative, or context_tokens
+        or max_reply_tokens is below 1.
         """
         if temperature < 0:
             raise ValueError("temperature must not be negative.")
         if context_tokens < 1:
             raise ValueError("context_tokens must be at least 1.")
+        if max_reply_tokens < 1:
+            raise ValueError("max_reply_tokens must be at least 1.")
         self._model = model
         self._client = OllamaClient(base_url, timeout_seconds)
         self._temperature = temperature
         self._context_tokens = context_tokens
+        self._max_reply_tokens = max_reply_tokens
 
     def generate(
             self,
@@ -140,6 +147,7 @@ class OllamaLanguageModel(LanguageModel):
             "options": {
                 "temperature": self._temperature,
                 "num_ctx": self._context_tokens,
+                "num_predict": self._max_reply_tokens,
             },
         }
         if reply_schema is not None:

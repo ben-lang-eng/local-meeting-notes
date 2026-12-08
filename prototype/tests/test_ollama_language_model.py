@@ -58,7 +58,8 @@ def test_generate_sends_the_fixed_settings(stub: OllamaStub) -> None:
     """Send model, messages and the settings chosen at creation."""
     stub.body = REPLY
     model = OllamaLanguageModel(
-        "test-model", stub.base_url, temperature=0.1, context_tokens=2048)
+        "test-model", stub.base_url, temperature=0.1, context_tokens=2048,
+        max_reply_tokens=300)
 
     model.generate("Antworte kurz.", "Wann ist der Go-live?")
 
@@ -72,7 +73,8 @@ def test_generate_sends_the_fixed_settings(stub: OllamaStub) -> None:
             ],
             "stream": False,
             "think": False,
-            "options": {"temperature": 0.1, "num_ctx": 2048},
+            "options": {
+                "temperature": 0.1, "num_ctx": 2048, "num_predict": 300},
         }
     ]
 
@@ -80,14 +82,14 @@ def test_generate_sends_the_fixed_settings(stub: OllamaStub) -> None:
 # Boundaries
 
 def test_generate_uses_documented_defaults(stub: OllamaStub) -> None:
-    """Use a low temperature and a fixed context when none is given."""
+    """Use a low temperature, fixed context and reply limit."""
     stub.body = REPLY
     model = OllamaLanguageModel("test-model", stub.base_url)
 
     model.generate("", "Frage")
 
     assert stub.requests[0]["options"] == {
-        "temperature": 0.2, "num_ctx": 8192}
+        "temperature": 0.2, "num_ctx": 8192, "num_predict": 1024}
 
 
 def test_generate_accepts_temperature_zero(stub: OllamaStub) -> None:
@@ -174,16 +176,22 @@ def test_generate_reports_answer_without_reply(
 
 
 @pytest.mark.parametrize(
-    ("temperature", "context_tokens", "message"),
-    [(-0.1, 8192, "temperature"), (0.2, 0, "context_tokens")],
+    ("temperature", "context_tokens", "max_reply_tokens", "message"),
+    [
+        (-0.1, 8192, 1024, "temperature"),
+        (0.2, 0, 1024, "context_tokens"),
+        (0.2, 8192, 0, "max_reply_tokens"),
+    ],
 )
 def test_model_rejects_invalid_settings(
-        temperature: float, context_tokens: int, message: str) -> None:
-    """Refuse a negative temperature or a context without tokens."""
+        temperature: float, context_tokens: int, max_reply_tokens: int,
+        message: str) -> None:
+    """Refuse a negative temperature or a size without tokens."""
     with pytest.raises(ValueError, match=message):
         OllamaLanguageModel(
             "test-model", temperature=temperature,
-            context_tokens=context_tokens)
+            context_tokens=context_tokens,
+            max_reply_tokens=max_reply_tokens)
 
 
 def test_language_model_cannot_be_used_directly() -> None:
