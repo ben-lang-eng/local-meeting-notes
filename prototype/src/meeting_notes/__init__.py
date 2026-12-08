@@ -6,4 +6,8 @@ meeting -- the Meeting record for one imported transcript
 transcript_parser -- parsers that turn transcript files into segments
 transcript_store -- storage of meetings and segments in SQLite
 importer -- import of transcript files into the store
+chunk -- the Chunk record for one searchable passage
+chunker -- grouping of segments into chunks
+embedder -- turning text into vectors with an embedding model
+vector_store -- storage of chunks and their vectors in SQLite
 """
