@@ -23,6 +23,9 @@ summariser -- summarising a meeting from its transcript
 summary_jobs -- running summaries in the background
 web_views -- turning records into data for the web page
 web_app -- the web application
+transcriber -- turning recorded speech into segments
+vtt_writer -- writing segments as a WebVTT file
+word_error_rate -- measuring the accuracy of a transcription
 settings -- the settings of the prototype in one place
 pipeline -- putting the parts together with the settings
 """

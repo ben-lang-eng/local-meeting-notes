@@ -11,6 +11,8 @@ CHUNK_WORDS -- word limit of a chunk
 PASSAGE_COUNT -- number of passages given to the language model
 ANSWER_LANGUAGE -- language in which answers and summaries are written
 SUMMARY_SECTION_WORDS -- word limit of a section when summarising
+TRANSCRIPTION_MODEL -- name of the Whisper model that transcribes
+TRANSCRIPTION_LANGUAGE -- language of the recordings
 """
 
 LANGUAGE_MODEL = "granite4.2:3b"
@@ -19,3 +21,5 @@ CHUNK_WORDS = 80
 PASSAGE_COUNT = 3
 ANSWER_LANGUAGE = "German"
 SUMMARY_SECTION_WORDS = 350
+TRANSCRIPTION_MODEL = "turbo"
+TRANSCRIPTION_LANGUAGE = "de"
