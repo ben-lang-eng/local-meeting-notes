@@ -12,4 +12,6 @@ embedder -- turning text into vectors with an embedding model
 vector_store -- storage of chunks and their vectors in SQLite
 indexer -- preparing a meeting for search
 retriever -- finding the passages that best match a question
+ollama_client -- sending requests to the local Ollama server
+language_model -- generating text with a language model
 """
