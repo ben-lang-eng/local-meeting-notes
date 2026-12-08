@@ -27,6 +27,8 @@ are not built. What works well and what does not is recorded in
   estimates and risks.
 - [docs/measurements.md](docs/measurements.md): what has been measured, on
   which machine and how.
+- [docs/ui-principles.md](docs/ui-principles.md): how the page applies the
+  usability and accessibility rules, and where it does not yet.
 - [docs/development-environment.md](docs/development-environment.md): why
   development happens in a Linux virtual machine.
 - `docs/references/`: saved text of the standards the project follows
