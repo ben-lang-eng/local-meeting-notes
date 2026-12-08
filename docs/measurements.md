@@ -113,3 +113,76 @@ These are calculated from the rates above and have not been measured.
 - Chat prompts are kept small, because reading speed limits how much
   context can be sent.
 - The embedding model is not yet chosen.
+
+## 8 December 2026: retrieval on the sample meeting
+
+### Method
+
+Run with `prototype/scripts/evaluate_retrieval.py` in the development VM
+described above. The sample meeting in `data/samples/` was split into
+chunks of whole cues up to a word limit, with one cue of overlap. Each of
+the 22 answerable questions was asked, and it counts as found at rank n
+when one of the first n results contains a cue that answers it.
+
+Three embedding setups were compared at three chunk sizes. The prefixes
+tried with `embeddinggemma-2` are a guess based on the first EmbeddingGemma
+model and are not confirmed for version 2.
+
+### Results
+
+| Model | Words | Chunks | Rank 1 | Top 3 | Top 5 | Not in top 3 |
+|---|---|---|---|---|---|---|
+| embeddinggemma-2:270m | 40 | 66 | 17/22 | 20/22 | 20/22 | q01, q22 |
+| embeddinggemma-2:270m | 80 | 24 | 16/22 | 20/22 | 21/22 | q20, q22 |
+| embeddinggemma-2:270m | 120 | 15 | 14/22 | 18/22 | 21/22 | q07, q10, q20, q22 |
+| embeddinggemma-2:270m, guessed prefixes | 40 | 66 | 17/22 | 20/22 | 20/22 | q01, q22 |
+| embeddinggemma-2:270m, guessed prefixes | 80 | 24 | 17/22 | 21/22 | 22/22 | q22 |
+| embeddinggemma-2:270m, guessed prefixes | 120 | 15 | 16/22 | 18/22 | 20/22 | q07, q10, q20, q22 |
+| bge-m3 | 40 | 66 | 19/22 | 20/22 | 21/22 | q01, q22 |
+| bge-m3 | 80 | 24 | 17/22 | 20/22 | 21/22 | q13, q22 |
+| bge-m3 | 120 | 15 | 15/22 | 19/22 | 22/22 | q13, q16, q22 |
+
+Top scores, to see whether a cut-off could detect questions that the
+meeting does not answer:
+
+| Model | Words | Lowest top score, answerable | Highest top score, no answer |
+|---|---|---|---|
+| embeddinggemma-2:270m | 80 | 0.713 | 0.728 |
+| embeddinggemma-2:270m, guessed prefixes | 80 | 0.673 | 0.700 |
+| bge-m3 | 80 | 0.487 | 0.532 |
+
+Memory when loaded: 528 MB for `embeddinggemma-2:270m` and 1.2 GB for
+`bge-m3`. The whole run took about two minutes.
+
+### Observations
+
+- **The right passage is usually found, but not always first.** It is the
+  top result for about three questions in four and among the top three for
+  about nine in ten.
+- **The two models perform about the same.** `bge-m3` is ahead at rank 1
+  with small chunks and level in the top three, at more than twice the
+  memory.
+- **Smaller chunks rank better.** At 120 words more questions fall out of
+  the top three with both models.
+- **The English question (q22) is never in the top three,** with either
+  model. Asking in another language than the meeting is a weakness.
+- **A score cut-off cannot detect unanswerable questions.** For every
+  setup, the best score of a question without an answer lies inside the
+  range of the answerable ones.
+
+### Limits of this evaluation
+
+- One short, invented and clean transcript. With 15 to 66 chunks, being in
+  the top five is a generous target.
+- 22 questions, so one question is 4.5 percentage points.
+- Questions and transcript were drafted with an AI assistant.
+
+### What changed as a result
+
+- `embeddinggemma-2:270m` is kept as the embedding model, because `bge-m3`
+  is not clearly better and needs more memory.
+- Chunks of about 80 words, with three to five passed to the chat.
+- "Not found" is decided by the language model from the passages, not by a
+  score cut-off.
+- Keyword search and a longer test transcript are the next things to try
+  against the questions that failed.
