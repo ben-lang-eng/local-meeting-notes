@@ -521,3 +521,62 @@ for the summary.
   figures suggested.
 - The README names `OLLAMA_VULKAN=0` in the step that restricts Ollama
   to the processor.
+
+## 9 December 2026: recording with a real microphone on Windows
+
+### Method
+
+Tried by hand in the web page on the Windows laptop described above,
+in Chrome, with the built-in microphone and speakers and the `turbo`
+model. The "Audio enhancements" of Windows were left on. Each
+recording was up to a minute long. The transcripts were read and not
+scored, so there is no word error rate.
+
+### Results
+
+| What was recorded | Result |
+|---|---|
+| The author speaking three sentences | Correct word for word |
+| Two music videos with singing | "No speech recognised" |
+| A German news programme played on a phone beside the laptop | Complete and readable |
+| A German news programme played on the laptop itself | "No speech recognised" |
+| The same after echo cancellation was switched off | Complete and readable |
+| An Italian video played on the laptop | Transcribed in Italian |
+| A Standard German video played on the laptop | Complete and readable |
+
+### Observations
+
+- **Recording works with a real microphone.** Until now it had only
+  been tried with a simulated one.
+- **The browser removed the laptop's own sound.** Echo cancellation
+  is on by default and takes out what the device itself plays. A
+  video call heard through the speakers would have been recorded as
+  silence. Sound from another device was not affected.
+- **Asking for the microphone without echo cancellation was enough.**
+  No setting in Windows had to be changed.
+- **Music is dropped.** The voice detection of the transcriber treats
+  singing over instruments as no speech.
+- **Near-silence can produce invented words.** One recording that
+  held almost no sound came back as "Vielen Dank.", which nobody
+  said. The page probably still ran the earlier script at that
+  point; this was not confirmed.
+- **Italian came out as Italian,** although the language is set to
+  German.
+
+### Limits of these checks
+
+- One laptop, one browser, a quiet room and a few short recordings.
+- No real video call was recorded, and nobody spoke while the
+  speakers played.
+- Without echo cancellation the browser also switches noise
+  suppression off. Whether that makes the transcript of the user's
+  own voice worse was not checked.
+- Headphones were not tried. With them the other side of a call does
+  not reach the microphone at all.
+
+### What changed as a result
+
+- Recording asks for the microphone with echo cancellation off and
+  automatic volume control on.
+- Recording the sound of the computer directly stays the reliable
+  way to capture a call, as planned for the later stages.
