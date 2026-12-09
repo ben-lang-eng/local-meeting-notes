@@ -428,3 +428,96 @@ The `turbo` model takes 1.5 GB on disk.
   both are measured on Windows.
 - Swiss German stays the largest open risk of the concept. Fine-tuned
   models for German and Swiss German exist and were not tried.
+
+## 9 December 2026: language model on Windows, processor only
+
+### Machine
+
+| Item | Value |
+|---|---|
+| Environment | Windows 11, PowerShell, run from source |
+| Laptop | Lenovo 82K1 |
+| Processor | Intel Core i5-11320H, 4 cores, 8 logical processors |
+| Memory | 16 GB (15.8 GiB reported) |
+| Graphics card | Hidden from Ollama; see method |
+| Model runtime | Ollama 0.40.21 |
+
+This is the laptop that hosts the development VM, so the figures show
+what the VM itself costs.
+
+### Method
+
+The steps of "Measuring on Windows" in the README, part 1. Ollama was
+started with `CUDA_VISIBLE_DEVICES=-1` and `OLLAMA_VULKAN=0`. After
+every run, `ollama ps` showed `100% CPU` for both models.
+
+Setting `CUDA_VISIBLE_DEVICES` alone was not enough on this machine:
+the embedding model still ran at `100% GPU`. With `OLLAMA_VULKAN=0`
+added, the server log reported `library=cpu` and `total_vram="0 B"`.
+
+### Results
+
+| Measure | VM | Windows |
+|---|---|---|
+| Reading the prompt | 45.6 tokens/s | 82.5 tokens/s |
+| Writing the answer | 10.3 tokens/s | 15.9 tokens/s |
+| Granite loaded, context 4,096 | 2.7 GB | 2.7 GB |
+| Granite loaded, context 8,192 | 3.1 GB | 3.1 GB |
+| Embedding model loaded | 528 MB | 528 MB |
+| Median time per answer | 14 s | 9 s |
+| Longest time per answer | 23 s | 20 s |
+| Summary of the sample meeting | 262 s | 140 s |
+
+Answer evaluation, automatic checks:
+
+| Check | VM, second run | Windows |
+|---|---|---|
+| Answerable questions reported as found | 21/22 | 21/22 |
+| Unanswerable questions reported as not found | 2/2 | 2/2 |
+| Answering passage was given to the model | 20/22 | 20/22 |
+| Found answers that cite an answering passage | 17/21 | 19/21 |
+
+Retrieval gave the same ranks as on 8 December for
+`embeddinggemma-2:270m` without prefixes. With the guessed prefixes at
+80 words, rank 1 was 18/22 against 17/22. `bge-m3` was not pulled on
+Windows and was skipped.
+
+The summary produced 8 decisions and 0 action items, against 8 and 8
+expected.
+
+### Observations
+
+- **Windows is faster than the VM on the same laptop.** Reading is
+  about 1.8 times as fast and writing about 1.5 times.
+- **Answers arrive in about 9 seconds.** The longest, 20 seconds, was
+  the first question, which includes loading the model. The projection
+  of 4 December was about 20 seconds before the first word.
+- **Memory matches the VM** for both models and both context sizes.
+- **The summary still produces no action items.** The number of
+  decisions differs from run to run: 13 in the VM, 8 here, and 2 in the
+  run on the graphics card below.
+- **Hiding the graphics card needs two settings** on this machine.
+
+### Side note: with the graphics card
+
+One set of runs was made by mistake with Ollama's normal server, where
+`ollama ps` showed `8%/92% CPU/GPU`. These figures are not valid for
+the target and are recorded for comparison only: 63.5 tokens per second
+reading, 45.2 writing, a median of 3 seconds per answer and 30 seconds
+for the summary.
+
+### Limits of this evaluation
+
+- One laptop, one run of each script.
+- The answers have not been checked by hand. Only the automatic checks
+  are recorded.
+- Whether the 8 decisions are among the 8 expected has not been
+  checked.
+- Transcription (part 2 of the guide) was not measured.
+
+### What changed as a result
+
+- The risk "answers take too long on a CPU" is smaller than the VM
+  figures suggested.
+- The README names `OLLAMA_VULKAN=0` in the step that restricts Ollama
+  to the processor.
