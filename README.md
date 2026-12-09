@@ -149,8 +149,13 @@ All commands are for PowerShell.
 
    ```powershell
    $env:CUDA_VISIBLE_DEVICES = "-1"
+   $env:OLLAMA_VULKAN = "0"
    ollama serve
    ```
+
+   The second setting is needed where Ollama reaches the graphics card
+   through Vulkan. The last lines of the server's output must name
+   `library=cpu` and `total_vram="0 B"`.
 
 4. **In a second PowerShell window, get the models and note the version.**
 
@@ -277,5 +282,5 @@ processor, so nothing has to be set for the graphics card.
     for a short time and choose "Aufnahme beenden". Recording was only
     tried with a simulated microphone in the VM, which has none.
 
-Both parts were written in the Linux VM and have not yet been run on
-Windows.
+Both parts were written in the Linux VM. Part 1 was run on Windows on
+9 December 2026; part 2 has not yet been run there.
