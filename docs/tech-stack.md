@@ -1,13 +1,15 @@
 # Tech stack
 
-The technology choices are shown in two diagrams: the prototype that is being
-built now, and the development stage that would follow if the concept becomes
-a product.
+The technology choices are shown in two diagrams: the prototype that has
+been built, and the development stage that would follow if the concept
+becomes a product.
 
 ## Prototype
 
-Boxes with a solid border are decided. Boxes with a dashed border are
-proposals that still need to be confirmed by measurement on CPU-only hardware.
+Boxes with a solid border are decided and built. Boxes with a dashed border
+are not built, or are a choice that is still open until it is measured on the
+target hardware. The figures behind the choices are in
+[measurements.md](measurements.md).
 
 ```mermaid
 flowchart TB
@@ -24,30 +26,33 @@ flowchart TB
         python["Python"]
         fastapi["FastAPI on localhost"]
         uvicorn["Uvicorn server process"]
-        jobs["Background worker<br/>for transcription and summary"]
+        jobs["Background threads<br/>for transcription and summary"]
     end
 
     subgraph audio["Audio and transcription"]
-        capture["Microphone + WASAPI loopback"]
-        whisper["faster-whisper<br/>model size open"]
+        micro["Microphone recording<br/>in the browser"]
+        loopback["System sound<br/>WASAPI loopback, not built"]
+        whisper["faster-whisper<br/>on the processor"]
+        whispermodel["Whisper model<br/>small or turbo, open"]
+        speakers["Speaker recognition<br/>not built"]
     end
 
     subgraph ai["Local AI runtime"]
         ollama["Ollama"]
-        llm["LLM: granite4.2:3b<br/>to be confirmed by test"]
-        embed["Embedding model<br/>bge-m3 or embeddinggemma-2"]
+        llm["LLM: granite4.2:3b<br/>to be confirmed on Windows"]
+        embed["Embedding model<br/>embeddinggemma-2:270m"]
     end
 
     subgraph data["Storage and retrieval"]
         sqlite["SQLite"]
-        fts["Keyword search<br/>SQLite FTS5"]
+        fts["Keyword search<br/>SQLite FTS5, not built"]
         vectors["Vector search<br/>compare against all vectors"]
-        files["Audio files on disk"]
+        files["No audio kept<br/>deleted after transcription"]
     end
 
     subgraph quality["Testing and evaluation"]
         pytest["pytest"]
-        golden["Question set with expected excerpts<br/>to measure retrieval"]
+        golden["Question set and test recordings<br/>to measure the models"]
     end
 
     platform --> ui
@@ -58,47 +63,56 @@ flowchart TB
     quality -.-> backend
 
     classDef proposed stroke-dasharray: 5 5
-    class frontend,uvicorn,jobs,capture,whisper,llm,embed,fts,vectors,files,pytest,golden proposed
+    class loopback,whispermodel,speakers,llm,fts proposed
 ```
 
 Development tooling is not shown in the diagram: Git and GitHub for version
 control, uv for the Python environment and Mermaid for diagrams.
 
-### Decided
+### Decided and built
 
 | Layer | Choice | Reason |
 |---|---|---|
 | Platform | Windows 11 laptop, 16 GB RAM, CPU only | Typical office hardware of the target audience |
 | Language | Python | Strongest ecosystem for local AI, and the author's main language |
-| Web framework | FastAPI | The app has a small scope: few endpoints, one user, streaming answers |
+| Web framework | FastAPI | The app has a small scope: few endpoints, one user |
 | UI delivery | Browser talking to a local server | No desktop shell to build or package for a first version |
+| Frontend | Plain HTML, CSS and JavaScript, one page | One screen with a transcript, questions and a summary needs no framework |
+| Server process | Uvicorn, bound to this machine only | Standard way to run FastAPI; not reachable from the network |
+| Background jobs | Threads in the server process | Simplest approach that keeps the page responsive; a running job is lost when the server stops |
+| Microphone recording | The browser's own recorder | Needs no audio library and no code for one operating system |
+| Transcription | faster-whisper on the processor, 8-bit weights | Runs without a graphics card; 6 to 10% word errors on Standard German test clips |
+| Recordings | Deleted after transcription | Only the text is needed; no audio stays on disk |
 | Model runtime | Ollama | Already in use by the author; one runtime for LLM and embeddings |
+| Embeddings | `embeddinggemma-2:270m` | Finds the right passage as often as `bge-m3` in the test, at less than half the memory |
+| Vector search | Compare the question against all stored vectors | Fast enough for single meetings; no extension to install |
 | Database | SQLite | One local file with no server, and the author has used it before |
+| Testing | pytest; a question set and public test recordings | Behaviour is tested without models; the models are measured separately |
 
 The user interface follows Nielsen's ten usability heuristics and Don Norman's
-six design principles, and conforms to WCAG 2.2 at level AA. See the
-conventions in [CLAUDE.md](../CLAUDE.md).
+six design principles, and aims at WCAG 2.2 level AA. See the conventions in
+[CLAUDE.md](../CLAUDE.md) and what is not yet checked in
+[ui-principles.md](ui-principles.md).
 
-### Proposed
+### Open or not built
 
-| Layer | Proposal | Open question |
+| Layer | Proposal | Status |
 |---|---|---|
-| Frontend | Plain HTML and JavaScript | Whether a framework is worth it for a transcript and chat view |
-| Server process | Uvicorn | Standard way to run FastAPI; not yet tried on the target laptop |
-| Background jobs | Worker thread or process | Simplest approach that keeps the server responsive |
-| Audio capture | Microphone plus WASAPI loopback | Untested; highest technical risk |
-| Transcription | faster-whisper | Model size versus speed on CPU, quality on German |
-| LLM | granite4.2:3b | Quality of German summaries and speed on CPU; see the section below |
-| Embeddings | bge-m3 or embeddinggemma-2 (270m) | German retrieval quality; the smaller model needs about 300 MB |
-| Keyword search | SQLite FTS5 | Whether it handles German word forms well enough |
-| Vector search | Compare the question against all stored vectors | Fast enough at this size; a vector extension is the alternative |
-| Testing | pytest and a small question set | Size and content of the question set |
+| LLM | `granite4.2:3b` | Answers to questions were correct for 19 of 22 in the test. Extracting decisions and action items was unreliable. Speed on Windows is not measured. See the section below |
+| Whisper model | `small` or `turbo` | `turbo` makes fewer errors and was slower than real time in the VM. The choice waits for the speed on Windows |
+| Swiss German | A model fine-tuned for it | 30 to 40% word errors with both Whisper models on test clips. The largest open risk; not tried |
+| System sound | WASAPI loopback | Not built. Needed to record the other participants of a video call; cannot be developed in the VM |
+| Speaker recognition | None chosen | Not built. A transcribed recording does not say who is speaking |
+| Keyword search | SQLite FTS5 | Not built. Search is by meaning only; whether keywords would recover the missed questions is untested |
+| Streaming answers | Tokens sent to the page as they are written | Not built. An answer appears when it is complete |
 
 ### Language model choice and fallbacks
 
 The working choice is `granite4.2:3b` from IBM, run through Ollama. The facts
-below are taken from its pages on ollama.com as of 4 December 2026. Memory
-figures are calculated from the model's metadata and have not been measured.
+below are taken from its pages on ollama.com as of 4 December 2026. The
+memory figure was calculated from the model's metadata; measured in the
+development VM it was 2.7 GB with a context of 4,096 tokens and 3.1 GB with
+8,192.
 
 | Property | Value |
 |---|---|
@@ -108,11 +122,22 @@ figures are calculated from the model's metadata and have not been measured.
 | Languages | 12 named, including German |
 | Stated uses | Summarisation, question answering, RAG, JSON output |
 
-It is a proposal and not a decision, because three things are unknown: the
-quality of its German summaries, its speed on a CPU, and whether a smaller
-or newer model does as well. It will be confirmed or replaced by running the
-same German transcript through the candidates in CPU-only mode and comparing
-faithfulness to the transcript, speed and memory use.
+It is still a proposal and not a decision. What the prototype has shown, in
+the development VM:
+
+- **Answering a question from a few passages works.** 19 of 22 answers were
+  correct in the author's review, and both questions without an answer were
+  refused.
+- **Extracting decisions and action items from a whole meeting does not work
+  reliably.** Three versions of the instructions gave three very different
+  results. This is fallback level 4 below: the overview with its passages is
+  shown as a draft.
+- **Speed is the limit, more than memory.** The model read 46 and wrote 10
+  tokens per second, and less when the VM was short of memory.
+
+What is still unknown: its speed on a Windows laptop, and whether another
+model of this size does better. No other language model was run through the
+same questions.
 
 Settings the application fixes and does not leave to defaults:
 
@@ -120,8 +145,12 @@ Settings the application fixes and does not leave to defaults:
   128,000, but that would need about 11 GB for the context alone.
 - **Temperature:** low, starting at 0.2, so that output stays close to the
   transcript and is repeatable. The model's default is 1.
-- **Thinking mode:** off to start with. It is on by default and adds waiting
-  time on a CPU; "low" is tested on harder questions.
+- **Thinking mode:** off. It is on by default and adds waiting time on a
+  CPU. The "low" setting was not tried.
+- **Reply length:** limited to 1,024 tokens, so that a reply that runs on
+  cannot block the application for minutes.
+- **Answer language:** named in the instructions. Without it, German
+  questions were sometimes answered in English.
 - **Model name:** read from a setting, so that changing model is a
   one-line change.
 
@@ -142,8 +171,7 @@ leaves the laptop.
 
 ## Development stage
 
-This is the target if the concept becomes a product. None of it is built or
-planned for the prototype. Boxes with a thick border are built new at this
+This is the target if the concept becomes a product. None of it is built. Boxes with a thick border are built new at this
 stage; the others carry over from the prototype.
 
 ```mermaid
@@ -197,7 +225,7 @@ flowchart TB
 |---|---|---|
 | Browser tab | Tauri desktop window | A real desktop app with tray icon, hotkey and auto-update |
 | FastAPI, Uvicorn and Python worker | Rust core with a job queue | One compiled program, no bundled Python runtime, less memory beside the models |
-| Python audio libraries | Audio capture in Rust | Direct access to the Windows audio interface |
+| Microphone recording in the browser | Audio capture in Rust, microphone and system sound | Direct access to the Windows audio interface, so that a video call is recorded in full |
 | Ollama, installed separately | whisper.cpp and llama-server, bundled | One installer with nothing else to set up |
 | faster-whisper | whisper.cpp | Fits the bundled approach; no Python needed |
 | Manual setup | Single signed installer | Needed for non-technical office users |
