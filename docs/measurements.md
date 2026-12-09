@@ -542,7 +542,7 @@ scored, so there is no word error rate.
 | A German news programme played on the laptop itself | "No speech recognised" |
 | The same after echo cancellation was switched off | Complete and readable |
 | An Italian video played on the laptop | Transcribed in Italian |
-| A Standard German video played on the laptop | Complete and readable |
+| A Standard German video played on the laptop | Readable, with some errors |
 
 ### Observations
 
