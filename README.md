@@ -282,5 +282,5 @@ processor, so nothing has to be set for the graphics card.
     for a short time and choose "Aufnahme beenden". Recording was only
     tried with a simulated microphone in the VM, which has none.
 
-Both parts were written in the Linux VM. Part 1 was run on Windows on
-9 December 2026; part 2 has not yet been run there.
+Both parts were written in the Linux VM and were run on Windows on
+9 December 2026.
