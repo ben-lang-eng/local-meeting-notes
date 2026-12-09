@@ -580,3 +580,49 @@ scored, so there is no word error rate.
   automatic volume control on.
 - Recording the sound of the computer directly stays the reliable
   way to capture a call, as planned for the later stages.
+
+## 9 December 2026: transcription on Windows
+
+### Method
+
+Part 2 of "Measuring on Windows" in the README, on the Windows laptop
+described above, with the packages from the lockfile. The same 40
+clips per set and the same two models as on 8 December. The Tuda-De
+set was run twice.
+
+### Results
+
+| Model | Set | Word error rate, VM | Word error rate, Windows | Speed, VM | Speed, Windows |
+|---|---|---|---|---|---|
+| small | Tuda-De | 10.1% | 10.5% | 2.1x | 4.0x and 3.8x |
+| turbo | Tuda-De | 6.2% | 6.3% | 0.9x | 1.3x and 1.2x |
+| small | Swiss Parliaments | 39.5% | 39.2% | 1.9x | 3.4x |
+| turbo | Swiss Parliaments | 30.0% | 30.2% | 0.8x | 1.0x |
+
+Speed is the length of the recordings divided by the time taken.
+
+### Observations
+
+- **The word error rates match the VM** to within half a percentage
+  point, so the accuracy figures of 8 December hold on Windows.
+- **Windows is faster than the VM.** `small` is nearly twice as fast
+  and `turbo` about 1.3 to 1.4 times.
+- **`turbo` runs at about real time.** An hour of meeting would take
+  between 45 minutes and an hour to transcribe. `small` would take
+  about a quarter of an hour.
+- **`small` is three to four times as fast as `turbo`** and makes
+  about two thirds more word errors on Standard German and about a
+  third more on Swiss German.
+
+### Limits of this evaluation
+
+- The limits named on 8 December apply: short, clean clips of one
+  speaker, 40 per set.
+- **Memory use was not noted,** so it remains unmeasured.
+- It was not recorded which other programs were running.
+
+### What changed as a result
+
+- Nothing in the code. The figures needed to choose between `small`
+  and `turbo` are now available; the choice is not yet made, and
+  `turbo` stays the default.
