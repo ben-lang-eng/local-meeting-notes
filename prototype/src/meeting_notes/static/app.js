@@ -532,13 +532,26 @@ function showRecorderState(running) {
   elements.uploadButton.disabled = running;
 }
 
+/**
+ * What is asked of the microphone.
+ *
+ * Echo cancellation is switched off, because it removes the sound
+ * of the device's own speakers, which are the voices of a video call.
+ * Chrome then switches the volume control off as well, so it is asked
+ * for by name to keep quiet voices audible.
+ */
+const MICROPHONE_CONSTRAINTS = {
+  audio: { echoCancellation: false, autoGainControl: true },
+};
+
 /** Start recording the microphone. */
 async function startRecording() {
   showError("");
   showStatus("");
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia(
+      MICROPHONE_CONSTRAINTS);
   } catch (error) {
     showError(MICROPHONE_MESSAGES[error.name]
       ?? `Die Aufnahme konnte nicht gestartet werden (${error.name}).`);
