@@ -39,6 +39,9 @@ does not say who is speaking. What works well and what does not is recorded in
   summarise, chat).
 - `data/samples/`: synthetic sample transcripts and test questions. Real
   meeting content is never committed.
+- [LICENSE](LICENSE): the MIT licence, which covers the code and the
+  documents of this project. The texts in `docs/references/` belong to
+  their own authors and keep their own terms.
 
 ## Running the prototype
 
@@ -284,3 +287,10 @@ processor, so nothing has to be set for the graphics card.
 
 Both parts were written in the Linux VM and were run on Windows on
 9 December 2026.
+
+## Licence
+
+The project is released under the MIT licence, see [LICENSE](LICENSE). The
+standards saved in `docs/references/` are not part of it: PEP 8 and PEP 257
+are in the public domain, and WCAG 2.2 is copyright of the W3C and is kept
+unchanged under the W3C document licence.
