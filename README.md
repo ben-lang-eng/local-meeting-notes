@@ -13,6 +13,46 @@ participants of a video call, is not recorded, and a transcribed recording
 does not say who is speaking. What works well and what does not is recorded in
 [docs/measurements.md](docs/measurements.md).
 
+## About this project
+
+The prototype was built in one week in December 2026, to find out how far a
+meeting assistant gets on an ordinary office laptop when nothing may leave
+the machine. It is a prototype and not a product: it runs from source, has
+no installer, and was measured on one laptop.
+
+Most of the code was written with an AI coding assistant, to the rules in
+[CLAUDE.md](CLAUDE.md). The tests and the measurements are the check on its
+output.
+
+What the repository shows:
+
+- **Question answering from plain parts.** The transcript is cut into
+  passages, each passage is turned into a vector, and the question is
+  compared against all of them. The three closest passages go to the
+  language model, which answers with the passages cited or says that it
+  found nothing. Storage is SQLite, without a vector database.
+- **Tests that need no model and no network.** 413 tests cover import,
+  chunking, retrieval, the web routes and the background jobs with
+  stand-ins for the models.
+- **Measurements on the target hardware.** Speed, memory and accuracy are
+  recorded for the Linux VM and for a Windows laptop restricted to the
+  processor, with the method and the weak results beside the good ones.
+
+What would be built next:
+
+- **Keyword search beside the vector search.** The vector search alone
+  misses some questions of the sample set.
+- **Action items in the summary.** The summary of the sample meeting names
+  decisions but no action items.
+- **The sound of the computer.** A video call is recorded only as far as it
+  is heard through the speakers.
+- **A version that needs no installation.** The IT policy of many companies
+  does not allow software from a small vendor to be installed. The first
+  experiment would run both models inside the browser, with WebAssembly or
+  WebGPU, so that nothing is installed and nothing leaves the machine.
+  Whether that is fast enough on a laptop without a graphics card has not
+  been measured.
+
 ## Scope
 
 - Target: Windows office laptop, 16 GB RAM, no dedicated GPU.
