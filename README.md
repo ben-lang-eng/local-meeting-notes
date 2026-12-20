@@ -22,7 +22,8 @@ no installer, and was measured on one laptop.
 
 Most of the code was written with an AI coding assistant, to the rules in
 [CLAUDE.md](CLAUDE.md). The tests and the measurements are the check on its
-output.
+output; [docs/working-method.md](docs/working-method.md) lists the errors
+that were caught and what was left unchecked.
 
 What the repository shows:
 
@@ -73,6 +74,9 @@ What would be built next:
   usability and accessibility rules, and where it does not yet.
 - [docs/development-environment.md](docs/development-environment.md): why
   development happens in a Linux virtual machine.
+- [docs/working-method.md](docs/working-method.md): how the AI assistant
+  was used, what the author decided, how the output was checked and what
+  was left unchecked.
 - `docs/references/`: saved text of the standards the project follows
   (WCAG 2.2, PEP 8, PEP 257).
 - `prototype/`: Python prototype of the core flow (import, transcribe,
