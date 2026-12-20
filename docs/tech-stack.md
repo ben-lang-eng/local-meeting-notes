@@ -39,7 +39,7 @@ flowchart TB
 
     subgraph ai["Local AI runtime"]
         ollama["Ollama"]
-        llm["LLM: granite4.2:3b<br/>to be confirmed on Windows"]
+        llm["LLM: granite4.2:3b"]
         embed["Embedding model<br/>embeddinggemma-2:270m"]
     end
 
